@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zuurdesem Tijdlijn</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;1,8..60,300;1,8..60,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #F5EDE0;
+      --warm-white: #FAF6F0;
+      --crust: #8B5E34;
+      --crust-dark: #5C3D1E;
+      --crumb: #D4A96A;
+      --flour: #EDE4D3;
+      --yeast: #C8956C;
+      --charcoal: #2C2416;
+      --text: #3D2E1C;
+      --text-light: #7A6652;
+      --accent: #B8432F;
+      --accent-glow: rgba(184, 67, 47, 0.15);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Source Serif 4', Georgia, serif;
+      background: var(--cream);
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 20% 0%, rgba(212, 169, 106, 0.15) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 100%, rgba(139, 94, 52, 0.08) 0%, transparent 50%);
+      pointer-events: none;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      grid-template-rows: 1fr;
+      height: 100vh;
+      gap: 0;
+    }
+
+    .sidebar {
+      background: var(--warm-white);
+      border-right: 1px solid var(--flour);
+      padding: 1.8rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+      overflow-y: auto;
+    }
+
+    .sidebar header {
+      text-align: left;
+    }
+
+    h1 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.7rem;
+      font-weight: 400;
+      color: var(--crust-dark);
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    h1 em {
+      font-style: italic;
+      color: var(--crust);
+    }
+
+    .subtitle {
+      font-size: 0.82rem;
+      color: var(--text-light);
+      font-weight: 300;
+      margin-top: 0.25rem;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-light);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .now-btn {
+      font-family: 'Source Serif 4', Georgia, serif;
+      font-size: 1rem;
+      color: var(--warm-white);
+      background: var(--crust);
+      border: none;
+      border-radius: 8px;
+      padding: 0.5rem 1rem;
+      cursor: pointer;
+      transition: background 0.2s;
+      width: 100%;
+      text-align: center;
+    }
+
+    .now-btn:hover { background: var(--crust-dark); }
+
+    .now-btn .time-preview {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+
+
+    .rise-options {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .rise-option {
+      flex: 1;
+      position: relative;
+    }
+
+    .rise-option input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .rise-option label {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.15rem;
+      padding: 0.5rem 0.4rem;
+      background: var(--cream);
+      border: 2px solid var(--flour);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-transform: none;
+      letter-spacing: normal;
+      text-align: center;
+    }
+
+    .rise-option input:checked + label {
+      border-color: var(--crust);
+      background: linear-gradient(135deg, var(--warm-white), var(--flour));
+      box-shadow: 0 2px 6px rgba(139, 94, 52, 0.1);
+    }
+
+    .rise-option label:hover { border-color: var(--crumb); }
+
+    .rise-icon { font-size: 1.2rem; line-height: 1; }
+    .rise-label { font-size: 0.8rem; font-weight: 600; color: var(--crust-dark); }
+    .rise-detail { font-size: 0.68rem; color: var(--text-light); font-weight: 300; }
+
+    .slider-group label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .slider-value {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 0.95rem;
+      color: var(--crust-dark);
+      font-weight: 700;
+      text-transform: none;
+      letter-spacing: normal;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      background: linear-gradient(to right, var(--crumb), var(--crust));
+      border-radius: 3px;
+      outline: none;
+      margin-top: 0.3rem;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      background: var(--warm-white);
+      border: 3px solid var(--crust);
+      border-radius: 50%;
+      cursor: grab;
+      box-shadow: 0 1px 4px rgba(60, 46, 28, 0.2);
+    }
+
+    input[type="range"]::-webkit-slider-thumb:active { cursor: grabbing; }
+
+    .main {
+      padding: 1.8rem 2.5rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .timeline {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 1rem;
+      flex: 1;
+      align-content: start;
+    }
+
+    .step {
+      background: var(--warm-white);
+      border: 1px solid var(--flour);
+      border-radius: 14px;
+      padding: 1.1rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      opacity: 0;
+      transform: translateY(10px);
+      animation: fadeIn 0.4s ease forwards;
+      transition: background 0.3s, border-color 0.3s, box-shadow 0.3s, color 0.3s;
+      position: relative;
+    }
+
+    .step * { transition: color 0.3s, background 0.3s, border-color 0.3s; }
+
+    @keyframes fadeIn {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .step.active {
+      border-color: var(--accent);
+      box-shadow: 0 2px 12px var(--accent-glow);
+    }
+
+    .step.past { opacity: 0.55; }
+    .step.past .step-card { opacity: 1; }
+
+    .step-number {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--cream);
+      border: 2px solid var(--crumb);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--crust);
+      flex-shrink: 0;
+    }
+
+    .step.active .step-number {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: white;
+    }
+
+    .step.past .step-number {
+      background: var(--crust);
+      border-color: var(--crust);
+      color: white;
+    }
+
+    .step-header {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .step-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 0.95rem;
+      font-weight: 400;
+      color: var(--crust);
+    }
+
+    .now-marker {
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .step-times {
+      display: flex;
+      align-items: baseline;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .step-start-time {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--crust-dark);
+      line-height: 1;
+    }
+
+    .step-date {
+      font-size: 0.72rem;
+      color: var(--text-light);
+      font-weight: 300;
+    }
+
+    .step-arrow {
+      font-size: 0.75rem;
+      color: var(--crumb);
+    }
+
+    .step-end {
+      font-size: 0.85rem;
+      color: var(--text-light);
+      font-weight: 400;
+    }
+
+    .step-duration {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--yeast);
+      background: rgba(200, 149, 108, 0.12);
+      padding: 0.1rem 0.5rem;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      align-self: flex-start;
+    }
+
+    .step-desc {
+      font-size: 0.78rem;
+      color: var(--text-light);
+      line-height: 1.45;
+      font-weight: 300;
+    }
+
+    .step-desc strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .step-ingredients {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem;
+      margin-top: 0.15rem;
+    }
+
+    .ingredient {
+      font-size: 0.68rem;
+      background: var(--cream);
+      border: 1px solid var(--flour);
+      padding: 0.1rem 0.4rem;
+      border-radius: 5px;
+      color: var(--crust);
+    }
+
+    .tip {
+      padding: 0.4rem 0.6rem;
+      background: rgba(200, 149, 108, 0.08);
+      border-left: 2px solid var(--crumb);
+      border-radius: 0 6px 6px 0;
+      font-size: 0.72rem;
+      color: var(--text-light);
+      font-style: italic;
+      line-height: 1.4;
+    }
+
+    .finish-row {
+      margin-top: 1.2rem;
+      padding: 1rem 1.5rem;
+      background: linear-gradient(135deg, var(--crust-dark), var(--crust));
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      color: var(--cream);
+      opacity: 0;
+      animation: fadeIn 0.4s ease forwards;
+      animation-delay: 0.3s;
+      position: relative;
+    }
+
+    .finish-row::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 14px;
+      background: radial-gradient(ellipse at 30% 20%, rgba(255,255,255,0.08) 0%, transparent 50%);
+      pointer-events: none;
+    }
+
+    .finish-icon { font-size: 1.8rem; }
+
+    .finish-text {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.2rem;
+      font-weight: 400;
+    }
+
+    .finish-sub {
+      font-size: 0.8rem;
+      opacity: 0.7;
+      font-weight: 300;
+    }
+
+    .connector {
+      position: absolute;
+      right: -1rem;
+      top: 50%;
+      width: 1rem;
+      height: 2px;
+      background: var(--crumb);
+    }
+
+    .step:last-child .connector { display: none; }
+
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 1fr;
+        height: auto;
+        min-height: 100vh;
+      }
+      body { overflow: auto; }
+      .sidebar {
+        border-right: none;
+        border-bottom: 1px solid var(--flour);
+        padding: 1.2rem;
+      }
+      .timeline {
+        grid-template-columns: 1fr;
+      }
+      .connector { display: none; }
+      .main { padding: 1.2rem; }
+    }
+
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        transition: none !important;
+        animation: none !important;
+      }
+
+      @page { size: A4; margin: 1.5cm 2.5cm 3cm 1.8cm; }
+
+      body {
+        overflow: visible;
+        height: auto;
+        background: white;
+        color: #2C2416;
+        font-size: 9pt;
+      }
+
+      body::before { display: none; }
+      .layout { display: block; height: auto; }
+      .sidebar { display: none; }
+
+      .print-header {
+        display: flex !important;
+        align-items: baseline;
+        gap: 1rem;
+        border-bottom: 2.5px solid #8B5E34;
+        padding: 0.6rem 0.9rem;
+        margin-bottom: 0.9rem;
+      }
+
+      .print-header h1 { font-size: 24pt; margin: 0; }
+
+      .print-header .print-meta {
+        font-size: 9pt;
+        color: #7A6652;
+        font-weight: 300;
+      }
+
+      .main { padding: 0.6rem 0.9rem 0; overflow: visible; }
+
+      .timeline {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+      }
+
+      .step {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0;
+        padding: 0.75rem 0 0.75rem 2.8rem;
+        border-bottom: 1px solid #EDE4D3;
+        border-radius: 0 !important;
+        border-left: none !important;
+        border-right: none !important;
+        border-top: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+        background: transparent !important;
+        page-break-inside: avoid;
+        position: relative;
+      }
+
+      .step.past { opacity: 1 !important; }
+      .step .connector { display: none; }
+      .now-marker { display: none !important; }
+
+      .step-number {
+        position: absolute;
+        left: 0;
+        top: 0.75rem;
+        width: 2rem;
+        height: 2rem;
+        font-size: 0.75rem;
+        font-weight: 700;
+        background: #5C3D1E !important;
+        border: none !important;
+        color: #F5EDE0 !important;
+      }
+
+      .step-header {
+        width: 100%;
+        display: flex;
+        align-items: baseline;
+        gap: 0.4rem;
+        margin-bottom: 0.3rem;
+      }
+
+      .step-title {
+        font-size: 13pt !important;
+        font-weight: 700 !important;
+        color: #5C3D1E !important;
+      }
+
+      .step-times {
+        display: inline;
+        color: #3D2E1C !important;
+      }
+
+      .step-start-time {
+        font-size: 11pt !important;
+        font-weight: 700;
+        color: #2C2416 !important;
+      }
+
+      .step-date {
+        color: #7A6652 !important;
+        font-size: 8.5pt !important;
+      }
+
+      .step-arrow {
+        color: #D4A96A !important;
+        font-size: 8.5pt !important;
+        margin: 0 0.15rem;
+      }
+
+      .step-end {
+        color: #5C3D1E !important;
+        font-size: 9pt !important;
+      }
+
+      .step-duration {
+        font-size: 7.5pt !important;
+        color: #8B5E34 !important;
+        background: #F5EDE0 !important;
+        padding: 0.1rem 0.4rem;
+        border-radius: 3px;
+      }
+
+      .step-desc, .step-desc strong {
+        width: 100%;
+        color: #3D2E1C !important;
+        font-size: 10pt !important;
+        line-height: 1.45;
+        margin-top: 0.3rem;
+      }
+
+      .step-ingredients {
+        width: 100%;
+        gap: 0.2rem !important;
+        margin-top: 0.3rem !important;
+      }
+
+      .ingredient {
+        background: #F5EDE0 !important;
+        border: 1px solid #EDE4D3 !important;
+        color: #5C3D1E !important;
+        font-size: 8.5pt !important;
+        padding: 0.05rem 0.35rem;
+      }
+
+      .tip {
+        width: 100%;
+        font-size: 8.5pt !important;
+        color: #7A6652 !important;
+        background: transparent !important;
+        border-left: 2px solid #D4A96A !important;
+        padding: 0.15rem 0.5rem;
+        border-radius: 0;
+        margin-top: 0.3rem;
+      }
+
+      .finish-row {
+        margin-top: 0.9rem;
+        background: #5C3D1E !important;
+        color: #F5EDE0;
+        padding: 0.6rem 0.9rem;
+        border-radius: 8px;
+        opacity: 1 !important;
+      }
+
+      .finish-row::before { display: none; }
+      .finish-text { font-size: 14pt; }
+      .finish-sub { font-size: 9pt; }
+    }
+  </style>
+</head>
+<body>
+  <div class="print-header" style="display:none">
+    <h1>Zuurdesem <em>Tijdlijn</em></h1>
+    <span class="print-meta" id="print-meta"></span>
+  </div>
+  <div class="layout">
+    <div class="sidebar">
+      <header>
+        <h1>Zuurdesem <em>Tijdlijn</em></h1>
+        <p class="subtitle">Start nu en zie wanneer elke stap klaar is</p>
+      </header>
+
+      <div class="control-group">
+        <label>Start</label>
+        <button class="now-btn" id="now-btn">
+          Nu starten <span class="time-preview" id="now-preview"></span>
+        </button>
+      </div>
+
+      <div class="control-group slider-group">
+        <label>
+          Starttijd
+          <span class="slider-value" id="start-time-display">00:00</span>
+        </label>
+        <input type="range" id="start-time" min="0" max="95" value="0" step="1">
+      </div>
+
+      <div class="control-group">
+        <label>Tweede rijs</label>
+        <div class="rise-options">
+          <div class="rise-option">
+            <input type="radio" name="rise" id="rise-fridge" value="fridge" checked>
+            <label for="rise-fridge">
+              <span class="rise-icon">&#x1F9CA;</span>
+              <span class="rise-label">Koelkast</span>
+              <span class="rise-detail">Meer smaak</span>
+            </label>
+          </div>
+          <div class="rise-option">
+            <input type="radio" name="rise" id="rise-room" value="room">
+            <label for="rise-room">
+              <span class="rise-icon">&#x1F321;&#xFE0F;</span>
+              <span class="rise-label">Kamertemp</span>
+              <span class="rise-detail">2-4 uur</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="control-group slider-group" id="fridge-hours-group">
+        <label>
+          Koelkast
+          <span class="slider-value" id="fridge-hours-display">12 uur</span>
+        </label>
+        <input type="range" id="fridge-hours" min="8" max="24" value="12" step="1">
+      </div>
+
+      <div class="control-group slider-group" id="room-hours-group" style="display: none;">
+        <label>
+          Kamertemperatuur
+          <span class="slider-value" id="room-hours-display">3 uur</span>
+        </label>
+        <input type="range" id="room-hours" min="2" max="4" value="3" step="0.5">
+      </div>
+    </div>
+
+    <div class="main">
+      <div class="timeline" id="timeline"></div>
+      <div id="finish"></div>
+    </div>
+  </div>
+
+  <script>
+    const startTimeInput = document.getElementById('start-time');
+    const nowBtn = document.getElementById('now-btn');
+    const nowPreview = document.getElementById('now-preview');
+    const riseFridge = document.getElementById('rise-fridge');
+    const riseRoom = document.getElementById('rise-room');
+    const fridgeHours = document.getElementById('fridge-hours');
+    const roomHours = document.getElementById('room-hours');
+    const fridgeGroup = document.getElementById('fridge-hours-group');
+    const roomGroup = document.getElementById('room-hours-group');
+    const fridgeDisplay = document.getElementById('fridge-hours-display');
+    const roomDisplay = document.getElementById('room-hours-display');
+    const timeline = document.getElementById('timeline');
+    const finishEl = document.getElementById('finish');
+    const printMeta = document.getElementById('print-meta');
+
+    const startTimeDisplay = document.getElementById('start-time-display');
+    let useNow = true;
+
+    const DAYS_NL = ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'];
+
+    function pad(n) { return String(n).padStart(2, '0'); }
+
+    function formatTime(date) {
+      return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
+    }
+
+    function formatDate(date) {
+      const now = new Date();
+      const dateOnly = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+      const todayOnly = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const diffDays = Math.round((dateOnly - todayOnly) / 86400000);
+
+      if (diffDays === 0) return 'vandaag';
+      if (diffDays === 1) return 'morgen';
+      if (diffDays === 2) return 'overmorgen';
+      if (diffDays === -1) return 'gisteren';
+      return `${DAYS_NL[date.getDay()]} ${date.getDate()}/${date.getMonth() + 1}`;
+    }
+
+    function formatDuration(hours) {
+      if (hours < 1) return `${Math.round(hours * 60)} min`;
+      const h = Math.floor(hours);
+      const m = Math.round((hours - h) * 60);
+      if (m === 0) return `${h}u`;
+      return `${h}u${m}m`;
+    }
+
+    function isFridge() { return riseFridge.checked; }
+
+    function getRiseHours() {
+      return isFridge() ? parseFloat(fridgeHours.value) : parseFloat(roomHours.value);
+    }
+
+    function sliderToTime(sliderValue) {
+      const totalMinutes = sliderValue * 15;
+      const hours = Math.floor(totalMinutes / 60);
+      const minutes = totalMinutes % 60;
+      return { hours, minutes };
+    }
+
+    function getStartTime() {
+      if (useNow) return new Date();
+      const { hours, minutes } = sliderToTime(parseInt(startTimeInput.value));
+      const d = new Date();
+      d.setHours(hours, minutes, 0, 0);
+      if (d < new Date()) d.setDate(d.getDate() + 1);
+      return d;
+    }
+
+    function calculateSteps() {
+      const startTime = getStartTime();
+      const starterHours = 12;
+      const doughRiseHours = 12;
+      const formDurationHours = 0.25;
+      const riseHours = getRiseHours();
+      const bakeDurationHours = 50 / 60;
+
+      const starterStart = startTime;
+      const starterEnd = new Date(starterStart.getTime() + starterHours * 3600000);
+      const doughStart = starterEnd;
+      const doughEnd = new Date(doughStart.getTime() + doughRiseHours * 3600000);
+      const formStart = doughEnd;
+      const formEnd = new Date(formStart.getTime() + formDurationHours * 3600000);
+      const riseStart = formEnd;
+      const riseEnd = new Date(riseStart.getTime() + riseHours * 3600000);
+      const bakeStart = riseEnd;
+      const bakeEnd = new Date(bakeStart.getTime() + bakeDurationHours * 3600000);
+
+      return [
+        {
+          number: 1,
+          title: 'Starter voeden',
+          start: starterStart, end: starterEnd, duration: starterHours,
+          desc: 'Meng in een weckpot, laat rijzen op kamertemperatuur.',
+          ingredients: ['40g starter', '80g water', '80g patentbloem'],
+          tip: 'In de winter kan het langer duren.'
+        },
+        {
+          number: 2,
+          title: 'Deeg maken',
+          start: doughStart, end: doughEnd, duration: doughRiseHours,
+          desc: 'Meng alles, deksel erop. Rijzen tot dubbel zo groot.',
+          ingredients: ['100g starter', '375g water', '575g T65', '10g zout'],
+          tip: 'Bewaar 100g starter in de koelkast.'
+        },
+        {
+          number: 3,
+          title: 'Vormen',
+          start: formStart, end: formEnd, duration: formDurationHours,
+          desc: '<strong>5x</strong> stretch & fold. Ronddraaien, in rijsmandje.',
+          tip: 'Te plakkerig? Maak er focaccia van.'
+        },
+        {
+          number: 4,
+          title: isFridge() ? 'Rijs (koelkast)' : 'Rijs (kamertemp)',
+          start: riseStart, end: riseEnd, duration: riseHours,
+          desc: isFridge()
+            ? 'Vochtige doek, in de koelkast.'
+            : 'Vochtige doek, op kamertemperatuur.',
+        },
+        {
+          number: 5,
+          title: 'Bakken',
+          start: bakeStart, end: bakeEnd, duration: bakeDurationHours,
+          desc: 'Oven <strong>210\u00B0C</strong>, geen hetelucht. Bakpapier op z\'n kop.',
+          ingredients: ['kokend water onderin'],
+          tip: 'Na 25 min waterbak eruit. Klaar bij 95\u00B0C kern.'
+        }
+      ];
+    }
+
+    function dayBrightness(date) {
+      const hour = date.getHours() + date.getMinutes() / 60;
+      if (hour >= 7 && hour < 21) return 1;
+      if (hour >= 21 && hour < 22) return 1 - (hour - 21);
+      if (hour >= 6 && hour < 7) return hour - 6;
+      return 0;
+    }
+
+    function lerpColor(dark, light, brightness) {
+      const lerp = (a, b, t) => Math.round(a + (b - a) * t);
+      return `rgb(${lerp(dark[0], light[0], brightness)}, ${lerp(dark[1], light[1], brightness)}, ${lerp(dark[2], light[2], brightness)})`;
+    }
+
+    function stepColors(start, _end) {
+      const brightness = dayBrightness(start);
+
+      const nightBg = [26, 22, 38];
+      const dayBg = [250, 246, 240];
+      const nightText = [235, 225, 210];
+      const dayText = [61, 46, 28];
+      const nightSubtle = [185, 170, 155];
+      const daySubtle = [122, 102, 82];
+      const nightBorder = [55, 45, 65];
+      const dayBorder = [237, 228, 211];
+      const nightCrust = [225, 195, 150];
+      const dayCrust = [92, 61, 30];
+      const nightIngBg = [38, 32, 52];
+      const dayIngBg = [245, 237, 224];
+      const nightTipBg = [35, 30, 48];
+      const dayTipBg = [240, 232, 220];
+      const nightDuration = [215, 185, 140];
+      const dayDuration = [200, 149, 108];
+
+      return {
+        brightness,
+        bg: lerpColor(nightBg, dayBg, brightness),
+        text: lerpColor(nightText, dayText, brightness),
+        subtle: lerpColor(nightSubtle, daySubtle, brightness),
+        border: lerpColor(nightBorder, dayBorder, brightness),
+        crust: lerpColor(nightCrust, dayCrust, brightness),
+        ingBg: lerpColor(nightIngBg, dayIngBg, brightness),
+        tipBg: lerpColor(nightTipBg, dayTipBg, brightness),
+        duration: lerpColor(nightDuration, dayDuration, brightness),
+      };
+    }
+
+    function isNowBetween(start, end) {
+      const now = new Date();
+      return now >= start && now <= end;
+    }
+
+    function isInPast(date) { return new Date() > date; }
+
+    let stepElements = [];
+    let finishTextEl = null;
+    let finishSubEl = null;
+
+    function createStepDOM() {
+      timeline.innerHTML = '';
+      stepElements = [];
+      for (let index = 0; index < 5; index++) {
+        const el = document.createElement('div');
+        el.className = 'step';
+        el.style.animationDelay = `${0.03 + index * 0.05}s`;
+        el.innerHTML = `
+          <div class="connector"></div>
+          <div class="step-header">
+            <div class="step-number" data-ref="number"></div>
+            <div class="step-title" data-ref="title"></div>
+          </div>
+          <div class="now-marker" data-ref="nowMarker" style="display:none">&#9679; Nu bezig</div>
+          <div class="step-times">
+            <span class="step-start-time" data-ref="startTime"></span>
+            <span class="step-date" data-ref="startDate"></span>
+          </div>
+          <div class="step-times">
+            <span class="step-arrow" data-ref="arrow">&#10132;</span>
+            <span class="step-end" data-ref="endTime"></span>
+            <span class="step-date" data-ref="endDate"></span>
+          </div>
+          <div class="step-duration" data-ref="duration"></div>
+          <div class="step-desc" data-ref="desc"></div>
+          <div class="step-ingredients" data-ref="ingredients"></div>
+          <div class="tip" data-ref="tip"></div>
+        `;
+        timeline.appendChild(el);
+
+        const refs = {};
+        el.querySelectorAll('[data-ref]').forEach(node => {
+          refs[node.dataset.ref] = node;
+        });
+        stepElements.push({ el, refs });
+      }
+
+      finishEl.innerHTML = `
+        <div class="finish-row">
+          <span class="finish-icon">&#127838;</span>
+          <div>
+            <div class="finish-text" data-ref="finishText"></div>
+            <div class="finish-sub" data-ref="finishSub"></div>
+          </div>
+        </div>
+      `;
+      finishTextEl = finishEl.querySelector('[data-ref="finishText"]');
+      finishSubEl = finishEl.querySelector('[data-ref="finishSub"]');
+    }
+
+    function render() {
+      const now = new Date();
+      nowPreview.textContent = formatTime(now);
+
+      if (useNow) {
+        const quarterIndex = Math.round((now.getHours() * 60 + now.getMinutes()) / 15);
+        startTimeInput.value = quarterIndex;
+      }
+      const { hours: sliderHours, minutes: sliderMinutes } = sliderToTime(parseInt(startTimeInput.value));
+      startTimeDisplay.textContent = `${pad(sliderHours)}:${pad(sliderMinutes)}`;
+
+      const steps = calculateSteps();
+      const finishTime = steps[steps.length - 1].end;
+
+      for (let index = 0; index < steps.length; index++) {
+        const step = steps[index];
+        const { el, refs } = stepElements[index];
+        const active = isNowBetween(step.start, step.end);
+        const past = isInPast(step.end);
+        const colors = stepColors(step.start, step.end);
+        const isDark = colors.brightness < 0.45;
+        const startDate = formatDate(step.start);
+        const endDate = formatDate(step.end);
+        const showEndDate = startDate !== endDate;
+
+        el.className = `step ${active ? 'active' : (past ? 'past' : '')}`;
+        el.style.background = colors.bg;
+        el.style.borderColor = colors.border;
+        el.style.color = colors.text;
+
+        refs.number.textContent = step.number;
+        if (isDark) {
+          refs.number.style.background = colors.crust;
+          refs.number.style.borderColor = colors.crust;
+          refs.number.style.color = colors.bg;
+        } else {
+          refs.number.style.background = '';
+          refs.number.style.borderColor = '';
+          refs.number.style.color = '';
+        }
+
+        refs.title.textContent = step.title;
+        refs.title.style.color = colors.crust;
+
+        refs.nowMarker.style.display = active ? '' : 'none';
+
+        refs.startTime.textContent = formatTime(step.start);
+        refs.startTime.style.color = isDark ? colors.crust : '';
+        refs.startDate.textContent = startDate;
+        refs.startDate.style.color = colors.subtle;
+
+        refs.arrow.style.color = colors.subtle;
+        refs.endTime.textContent = formatTime(step.end);
+        refs.endTime.style.color = colors.subtle;
+        refs.endDate.textContent = showEndDate ? endDate : '';
+        refs.endDate.style.color = colors.subtle;
+
+        refs.duration.textContent = formatDuration(step.duration);
+        refs.duration.style.color = colors.duration;
+        refs.duration.style.background = `rgba(${isDark ? '200,170,130' : '200,149,108'},0.12)`;
+
+        refs.desc.innerHTML = step.desc;
+        refs.desc.style.color = colors.subtle;
+
+        if (step.ingredients) {
+          refs.ingredients.style.display = '';
+          refs.ingredients.innerHTML = step.ingredients
+            .map(ingredient => `<span class="ingredient" style="background:${colors.ingBg};border-color:${colors.border};color:${colors.crust}">${ingredient}</span>`)
+            .join('');
+        } else {
+          refs.ingredients.style.display = 'none';
+        }
+
+        if (step.tip) {
+          refs.tip.style.display = '';
+          refs.tip.textContent = step.tip;
+          refs.tip.style.background = colors.tipBg;
+          refs.tip.style.borderColor = colors.crust;
+          refs.tip.style.color = colors.subtle;
+        } else {
+          refs.tip.style.display = 'none';
+        }
+      }
+
+      finishTextEl.textContent = `Vers brood om ${formatTime(finishTime)}`;
+      finishSubEl.innerHTML = `${formatDate(finishTime)} &#8212; even laten afkoelen!`;
+
+      const startTime = getStartTime();
+      printMeta.textContent = `Start: ${formatTime(startTime)} ${formatDate(startTime)} · ${isFridge() ? 'Koelkastrijs' : 'Kamertemperatuur'} ${getRiseHours()}u`;
+    }
+
+    function updateSliderVisibility() {
+      fridgeGroup.style.display = isFridge() ? 'block' : 'none';
+      roomGroup.style.display = isFridge() ? 'none' : 'block';
+    }
+
+    nowBtn.addEventListener('click', () => {
+      useNow = true;
+      render();
+    });
+
+    startTimeInput.addEventListener('input', () => {
+      useNow = false;
+      const { hours, minutes } = sliderToTime(parseInt(startTimeInput.value));
+      startTimeDisplay.textContent = `${pad(hours)}:${pad(minutes)}`;
+      render();
+    });
+
+    fridgeHours.addEventListener('input', () => {
+      fridgeDisplay.textContent = `${fridgeHours.value} uur`;
+      render();
+    });
+
+    roomHours.addEventListener('input', () => {
+      roomDisplay.textContent = `${parseFloat(roomHours.value)} uur`;
+      render();
+    });
+
+    riseFridge.addEventListener('change', () => { updateSliderVisibility(); render(); });
+    riseRoom.addEventListener('change', () => { updateSliderVisibility(); render(); });
+
+    createStepDOM();
+    setInterval(render, 60000);
+    render();
+  </script>
+</body>
+</html>
