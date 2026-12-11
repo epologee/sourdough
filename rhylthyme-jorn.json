@@ -1,0 +1,168 @@
+{
+  "schemaVersion": "0.1.0",
+  "programId": "zuurdesem-jorn",
+  "name": "Jorn · standaardrecept",
+  "description": "Standaardrecept met koelkastrijs. Start wanneer je begint. Rijpheidsstappen eindigen na handmatige bevestiging; standaardduren zijn alleen planning.",
+  "startTrigger": {
+    "type": "manual"
+  },
+  "tracks": [
+    {
+      "trackId": "brood",
+      "name": "Brood",
+      "steps": [
+        {
+          "stepId": "step-1",
+          "name": "Broodstarter voeden",
+          "description": "Hoeveelheden: 60 g basisstarter + 60 g bloem + 60 g water.\n\nSchep basisstarter in een aparte pot. Meng met bloem en lauwwarm water. Laat bij 25-30 °C rijzen tot visueel verdubbeld.\n\nVerdubbeld, vol belletjes en nog niet ingezakt? Dan heb je een rijpe broodstarter. De basisstarter blijft apart in de koelkast.",
+          "task": "deeg",
+          "duration": {
+            "type": "indefinite",
+            "defaultSeconds": 10800,
+            "triggerName": "Klaar: ga door naar de volgende stap"
+          },
+          "startTrigger": {
+            "type": "programStart"
+          }
+        },
+        {
+          "stepId": "step-2",
+          "name": "Bloem en water rusten",
+          "description": "Hoeveelheden: 450 g bloem + 275 ml water.\n\nMeng alleen bloem en water. Laat 35-45 minuten op kamertemperatuur staan onder een handdoek. Dit heet autolyse.",
+          "task": "deeg",
+          "duration": {
+            "type": "fixed",
+            "seconds": 2400
+          },
+          "startTrigger": {
+            "type": "afterStep",
+            "stepId": "step-1"
+          }
+        },
+        {
+          "stepId": "step-3",
+          "name": "Kneden",
+          "description": "Hoeveelheden: 180 g broodstarter + 10 g zout.\n\nKneed alle broodstarter en het zout door het voordeeg.",
+          "task": "deeg",
+          "duration": {
+            "type": "fixed",
+            "seconds": 600
+          },
+          "startTrigger": {
+            "type": "afterStep",
+            "stepId": "step-2"
+          }
+        },
+        {
+          "stepId": "step-4",
+          "name": "Eerste rijs",
+          "description": "Laat na het kneden rijzen tot verdubbeld. Dit is het vervolg van de bulkrijs. Bij een lagere temperatuur kan dit 3-5 uur duren.\n\nOnbedekt in de oven op 30 °C, met een bakje kokend water ernaast.",
+          "task": "deeg",
+          "duration": {
+            "type": "indefinite",
+            "defaultSeconds": 10800,
+            "triggerName": "Klaar: ga door naar de volgende stap"
+          },
+          "startTrigger": {
+            "type": "afterStep",
+            "stepId": "step-3"
+          }
+        },
+        {
+          "stepId": "step-5",
+          "name": "Vormen en rusten",
+          "description": "Op een licht bebloemd werkblad 4-5 keer uitrekken, rollen en vouwen. Breng op spanning. Laat daarna 15 minuten op de plank rusten onder een handdoek.\n\nNa de rust nog twee keer uitrekken en op spanning brengen. Daarna omgekeerd in een rijsmand met doek: bovenkant naar onder, doek dicht.\n\nDe actieve duur is onbekend; rond deze stap zelf af.",
+          "task": "deeg",
+          "duration": {
+            "type": "indefinite",
+            "defaultSeconds": 900,
+            "triggerName": "Klaar: ga door naar de volgende stap"
+          },
+          "startTrigger": {
+            "type": "afterStep",
+            "stepId": "step-4"
+          }
+        },
+        {
+          "stepId": "step-6",
+          "name": "Koelkast · overnight",
+          "description": "Laat het deeg in het gesloten doek in de rijsmand 12-16 uur in de koelkast rusten.",
+          "task": "deeg",
+          "duration": {
+            "type": "indefinite",
+            "defaultSeconds": 43200,
+            "triggerName": "Klaar: ga door naar de volgende stap"
+          },
+          "startTrigger": {
+            "type": "afterStep",
+            "stepId": "step-5"
+          }
+        },
+        {
+          "stepId": "step-7",
+          "name": "Voorverwarmen",
+          "description": "Verwarm de oven én de afsluitbare Dutch oven of broodbol tot 240 °C. Laat het deeg in de koelkast tot oven en pan heet zijn.\n\nDe actieve duur is onbekend; rond deze stap zelf af.",
+          "task": "oven",
+          "duration": {
+            "type": "indefinite",
+            "defaultSeconds": 0,
+            "triggerName": "Klaar: ga door naar de volgende stap"
+          },
+          "startTrigger": {
+            "type": "afterStep",
+            "stepId": "step-6"
+          }
+        },
+        {
+          "stepId": "step-8",
+          "name": "Bakken · afgedekt",
+          "description": "Bak op 240 °C in de Dutch oven of broodbol, met het deksel erop.",
+          "task": "oven",
+          "duration": {
+            "type": "fixed",
+            "seconds": 1800
+          },
+          "startTrigger": {
+            "type": "afterStep",
+            "stepId": "step-7"
+          }
+        },
+        {
+          "stepId": "step-9",
+          "name": "Bakken · korst",
+          "description": "Haal het deksel eraf en verlaag de oven naar 185 °C.",
+          "task": "oven",
+          "duration": {
+            "type": "indefinite",
+            "defaultSeconds": 900,
+            "triggerName": "Klaar: ga door naar de volgende stap"
+          },
+          "startTrigger": {
+            "type": "afterStep",
+            "stepId": "step-8"
+          },
+          "alerts": [
+            {
+              "event": "start",
+              "offsetSeconds": 0,
+              "message": "Haal het deksel eraf en verlaag de oven naar 185 °C."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "resourceConstraints": [
+    {
+      "task": "deeg",
+      "maxConcurrent": 1
+    },
+    {
+      "task": "oven",
+      "maxConcurrent": 1
+    }
+  ],
+  "metadata": {
+    "source": "https://epologee.github.io/sourdough/"
+  }
+}

@@ -151,9 +151,15 @@
     .gantt-bar { position: absolute; top: 9px; height: 12px; min-width: 2px; border: 1px solid var(--control-edge); background: var(--action-fill); }
     .gantt-reference { position: absolute; top: 24px; height: 5px; background: #6f8c72; border: 1px solid #314c36; }
     .gantt-reference.minimum { border-right: 0; background: linear-gradient(90deg, #6f8c72, #6f8c7233); }
-    .gantt-key { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 12px; font-size: 12px; color: var(--secondary); }
+    .gantt-key { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 20px; margin-top: 12px; font-size: 12px; color: var(--secondary); }
     .gantt-key i { display: inline-block; vertical-align: middle; width: 20px; height: 7px; margin-right: 5px; background: var(--action-fill); }
     .gantt-key .reference { background: #6f8c72; }
+    .export-home { display: flex; justify-content: flex-end; margin-bottom: 12px; }
+    .recipe-export { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
+    .recipe-export a { color: var(--action-fill); text-underline-offset: 3px; }
+    .copy-export { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 1px solid var(--control-edge); border-radius: 4px; background: transparent; color: var(--action-fill); }
+    .copy-export svg { width: 16px; height: 16px; }
+    .export-status:empty { display: none; }
     .gantt-key .planned { border: 1px solid var(--primary); background: linear-gradient(90deg, var(--input-fill) 50%, #2e241c 50%); }
     .gantt-print { display: none; }
     .timeline.house { display: block; }
@@ -325,6 +331,7 @@
         <div id="gantt"></div>
         <div class="gantt-key"><span><i class="reference" aria-hidden="true"></i>Groen: moment om te beoordelen, geen deadline</span></div>
       </section>
+      <div class="export-home"><span class="recipe-export"><a id="rhylthyme-link" href="rhylthyme.json">Rhylthyme · standaard 21 °C</a><button type="button" class="copy-export" id="copy-rhylthyme" aria-label="Kopieer Rhylthyme-link voor het standaardrecept bij 21 °C" title="Kopieer Rhylthyme-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/></svg></button><span class="export-status" id="export-status" role="status"></span></span></div>
       <div class="timeline" id="timeline" role="list" aria-label="Bakstappen"></div>
       <div id="finish" role="status" aria-live="polite" aria-atomic="true"></div>
       <nav class="reference-nav" aria-label="Naslag"><a href="#baking-words">Bakwoorden</a><a href="#starter-maintenance">Starter onderhouden</a><a href="#technique-links">Techniek en bronnen</a></nav>
@@ -914,6 +921,11 @@
       }
       document.getElementById('dough-temperature-group').hidden = !isHouse();
       document.getElementById('house-sources').hidden = !isHouse();
+      const exportLink = document.getElementById('rhylthyme-link');
+      exportLink.href = isHouse() ? 'rhylthyme.json' : `rhylthyme-${recipe}.json`;
+      exportLink.textContent = isHouse() ? 'Rhylthyme · standaard 21 °C' : 'Rhylthyme · standaardrecept';
+      document.getElementById('copy-rhylthyme').setAttribute('aria-label', `Kopieer Rhylthyme-link voor ${recipeName()}`);
+      document.getElementById('export-status').textContent = '';
       fridgeGroup.style.display = isFridge() && !isHouse() ? 'block' : 'none';
       roomGroup.style.display = isFridge() ? 'none' : 'block';
     }
@@ -943,10 +955,11 @@
     riseFridge.addEventListener('change', () => { updateSliderVisibility(); render(); });
     riseRoom.addEventListener('change', () => { updateSliderVisibility(); render(); });
 
-    function selectRecipe(next) {
+    function selectRecipe(next, syncHash = true) {
       if (!isHouse()) fridgeValues[recipe] = Number(fridgeHours.value);
       if (isJorn()) detailedValues[recipe] = { autolyse: autolyseMinutes.value, bulk: bulkHours.value, shaping: shapingMinutes.value, preheat: preheatMinutes.value };
       recipe = next;
+      if (syncHash) history.replaceState(null, '', '#' + (recipe === 'house' ? 'yoris' : recipe));
       if (isJorn()) {
         autolyseMinutes.min = 35;
         bulkHours.min = 3;
@@ -968,6 +981,15 @@
       updateSliderVisibility();
       render();
     }
+    document.getElementById('copy-rhylthyme').addEventListener('click', async () => {
+      const status = document.getElementById('export-status');
+      try {
+        await navigator.clipboard.writeText(document.getElementById('rhylthyme-link').href);
+        status.textContent = 'Link gekopieerd';
+      } catch {
+        status.textContent = 'Kopiëren mislukt; houd de link ingedrukt om hem te kopiëren.';
+      }
+    });
     document.getElementById('recipe-michiel').addEventListener('click', () => selectRecipe('michiel'));
     document.getElementById('recipe-jorn').addEventListener('click', () => selectRecipe('jorn'));
     document.getElementById('recipe-house').addEventListener('click', () => selectRecipe('house'));
@@ -992,9 +1014,22 @@
       render();
       document.querySelector(`.gantt-row[data-step="${selectedHouseStep}"]`).focus({ preventScroll: true });
     });
-    createStepDOM(calculateSteps().length);
+    const hashRecipes = { michiel: 'michiel', jorn: 'jorn', yoris: 'house' };
+    window.addEventListener('hashchange', () => {
+      const next = hashRecipes[location.hash.slice(1).toLowerCase()];
+      if (next && next !== recipe) selectRecipe(next, false);
+    });
+    document.addEventListener('click', event => {
+      const link = event.target.closest('a[href^="#"]');
+      if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const target = document.getElementById(link.getAttribute('href').slice(1));
+      if (!target) return;
+      event.preventDefault();
+      target.scrollIntoView();
+      target.focus({ preventScroll: true });
+    });
+    selectRecipe(hashRecipes[location.hash.slice(1).toLowerCase()] || 'michiel', false);
     setInterval(render, 60000);
-    render();
   </script>
 </body>
 </html>

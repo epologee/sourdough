@@ -1,0 +1,111 @@
+{
+  "schemaVersion": "0.1.0",
+  "programId": "zuurdesem-michiel",
+  "name": "Michiel · standaardrecept",
+  "description": "Standaardrecept met koelkastrijs. Start wanneer je begint. Rijpheidsstappen eindigen na handmatige bevestiging; standaardduren zijn alleen planning.",
+  "startTrigger": {
+    "type": "manual"
+  },
+  "tracks": [
+    {
+      "trackId": "brood",
+      "name": "Brood",
+      "steps": [
+        {
+          "stepId": "step-1",
+          "name": "Starter voeden",
+          "description": "Hoeveelheden: 40g starter + 80g water + 80g patentbloem.\n\nMeng in een weckpot, laat rijzen op kamertemperatuur.\n\nVol belletjes en flink gerezen, rond het hoogste punt? Dan heb je een rijpe starter. In de winter kan het langer duren.",
+          "task": "deeg",
+          "duration": {
+            "type": "indefinite",
+            "defaultSeconds": 43200,
+            "triggerName": "Klaar: ga door naar de volgende stap"
+          },
+          "startTrigger": {
+            "type": "programStart"
+          }
+        },
+        {
+          "stepId": "step-2",
+          "name": "Deeg maken",
+          "description": "Hoeveelheden: 100g starter + 375g water + 575g T65 + 10g zout.\n\nMeng alles, deksel erop. Rijzen tot dubbel zo groot.\n\nBewaar 100g starter in de koelkast.",
+          "task": "deeg",
+          "duration": {
+            "type": "indefinite",
+            "defaultSeconds": 43200,
+            "triggerName": "Klaar: ga door naar de volgende stap"
+          },
+          "startTrigger": {
+            "type": "afterStep",
+            "stepId": "step-1"
+          }
+        },
+        {
+          "stepId": "step-3",
+          "name": "Vormen",
+          "description": "5x uitrekken en vouwen. Ronddraaien, in rijsmandje.\n\nTe plakkerig? Maak er focaccia van.",
+          "task": "deeg",
+          "duration": {
+            "type": "indefinite",
+            "defaultSeconds": 900,
+            "triggerName": "Klaar: ga door naar de volgende stap"
+          },
+          "startTrigger": {
+            "type": "afterStep",
+            "stepId": "step-2"
+          }
+        },
+        {
+          "stepId": "step-4",
+          "name": "Rijs (koelkast)",
+          "description": "Vochtige doek, in de koelkast.",
+          "task": "deeg",
+          "duration": {
+            "type": "indefinite",
+            "defaultSeconds": 43200,
+            "triggerName": "Klaar: ga door naar de volgende stap"
+          },
+          "startTrigger": {
+            "type": "afterStep",
+            "stepId": "step-3"
+          }
+        },
+        {
+          "stepId": "step-5",
+          "name": "Bakken",
+          "description": "Hoeveelheden: kokend water onderin.\n\nOven 210°C, geen hetelucht. Bakpapier op z'n kop.\n\nNa 25 min waterbak eruit. Klaar bij 95°C kern.",
+          "task": "oven",
+          "duration": {
+            "type": "indefinite",
+            "defaultSeconds": 3000,
+            "triggerName": "Klaar: ga door naar de volgende stap"
+          },
+          "startTrigger": {
+            "type": "afterStep",
+            "stepId": "step-4"
+          },
+          "alerts": [
+            {
+              "event": "start",
+              "offsetSeconds": 1500,
+              "message": "Haal de waterbak uit de oven. Bak verder tot 95 °C kern."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "resourceConstraints": [
+    {
+      "task": "deeg",
+      "maxConcurrent": 1
+    },
+    {
+      "task": "oven",
+      "maxConcurrent": 1
+    }
+  ],
+  "metadata": {
+    "source": "https://epologee.github.io/sourdough/"
+  }
+}

@@ -1,0 +1,163 @@
+{
+  "schemaVersion": "0.1.0",
+  "programId": "zuurdesem-21c",
+  "name": "Yoris · standaardrecept · 21 °C",
+  "description": "Voor 1 brood. Verdubbel alle hoeveelheden voor 2. Proefrecept, nog niet proefgebakken. Tijden zijn planningswaarden; rond rijpheidstappen zelf af op zicht en gevoel. Starter 5 uur is ongeijkt. De actieve vormtijd komt boven op de 20 minuten rust. Altijd een koelkastnacht; voorverwarmen loopt daarmee parallel. Geen geblokkeerde uren.",
+  "startTrigger": {
+    "type": "manual"
+  },
+  "tracks": [
+    {
+      "trackId": "brood",
+      "name": "Brood",
+      "steps": [
+        {
+          "stepId": "starter",
+          "name": "Starter laten rijpen",
+          "description": "Hoeveelheden: 25 g basisstarter + 50 g bloem + 50 g water.\n\nGebruik een basisstarter met evenveel bloem als water en voed deze portie apart. Gebruik 100 g; de extra 25 g geeft ruimte voor wat in de pot achterblijft.\n\nLeg het deksel los op de pot. Een koude of weinig actieve basisstarter kan extra voedingen nodig hebben.\n\nDoor als: Ongeveer verdubbeld, vol belletjes en rond het hoogste punt? Dan heb je een rijpe starter.\n\nWeinig gerezen? Wacht en controleer de temperatuur. Net aan het inzakken? Gebruik nu. Sterk ingezakt of nauwelijks actief? Voed opnieuw; de klok bepaalt de rijpheid niet.",
+          "task": "deeg",
+          "duration": {
+            "type": "indefinite",
+            "defaultSeconds": 18000,
+            "triggerName": "Klaar: ga door naar de volgende stap"
+          },
+          "startTrigger": {
+            "type": "programStart"
+          }
+        },
+        {
+          "stepId": "autolyse",
+          "name": "Bloem en water rusten",
+          "description": "Hoeveelheden: 450 g sterke tarwebloem + 300 g water.\n\nMeng alleen bloem en water en dek af met een doek of deksel. Deze rust heet autolyse. Voeg de starter pas toe als hij rijp is.\n\nDoor als: Alle bloem is bevochtigd; het deeg heeft gerust en is makkelijker te verwerken.\n\nDroge bloem? Meng die erdoor. Dek af; iets langer rusten kan. Wacht met toevoegen tot de starter rijp is.",
+          "task": "deeg",
+          "duration": {
+            "type": "fixed",
+            "seconds": 2400
+          },
+          "startTrigger": {
+            "type": "afterStep",
+            "stepId": "starter"
+          }
+        },
+        {
+          "stepId": "bulk",
+          "name": "Mengen, vouwen en rijzen",
+          "description": "Hoeveelheden: 100 g rijpe starter + 10 g zout.\n\nMeng de rijpe starter en het zout goed door het deeg. Zet in de bak met deksel, met ruimte om te groeien; luchtdicht hoeft niet. Markeer het beginniveau. Doe na 30, 60 en 90 minuten een vouwronde en dek tussendoor weer af.\n\nDe ingeplande tijd omvat mengen en vouwen. Het referentievenster hoort bij de gekozen deegtemperatuur; veranderde temperatuur, bloem en starteractiviteit kunnen het verschuiven.\n\nDoor als: Luchtig, belletjes en circa 75% volumegroei als eerste richtpunt bij 21 °C. Beoordeel samen; ijk dit na je eerste broden.\n\nAl voldoende gerezen? Vorm nu. Nog compact? Wacht en controleer de deegtemperatuur. Slap of inzakkend? Vorm voorzichtig en verkort de narijs; kies eventueel een broodvorm of focaccia.\n\nReferentie 21 °C: 8 tot 12 uur; richtpunt 75% groei. The Sourdough Journey (2024), verwant deeg; geen voorspelling voor deze starter en bloem.",
+          "task": "deeg",
+          "duration": {
+            "type": "indefinite",
+            "defaultSeconds": 36000,
+            "triggerName": "Klaar: ga door naar de volgende stap"
+          },
+          "startTrigger": {
+            "type": "afterStep",
+            "stepId": "autolyse"
+          },
+          "alerts": [
+            {
+              "event": "start",
+              "offsetSeconds": 1800,
+              "message": "Vouwronde: rek rondom uit en vouw naar het midden. Dek weer af."
+            },
+            {
+              "event": "start",
+              "offsetSeconds": 3600,
+              "message": "Vouwronde: rek rondom uit en vouw naar het midden. Dek weer af."
+            },
+            {
+              "event": "start",
+              "offsetSeconds": 5400,
+              "message": "Vouwronde: rek rondom uit en vouw naar het midden. Dek weer af."
+            }
+          ]
+        },
+        {
+          "stepId": "shape",
+          "name": "Vormen en rusten",
+          "description": "Laat na het voorvormen 20 minuten onder een doek rusten; actieve vormtijd komt erbij.\n\nMaak een losse bol op een licht bebloemd werkblad. Laat onder een doek rusten. Vorm daarna opnieuw en breng op spanning. Leg met de gladde bovenkant naar onder in een mand of kom met een goed bebloemde doek.\n\nTwee broden? Laat samen rijzen in een ruime bak en verdeel vóór het vormen. Geef ieder brood een eigen mand of kom; een tweede luchtdichte bak is niet nodig.\n\nDoor als: Het deeg ontspant na het voorvormen; vorm daarna de gladde buitenkant op spanning.\n\nVeert het terug of scheurt het? Laat afgedekt enkele minuten langer rusten. Actief vormen komt boven op de rusttijd.",
+          "task": "deeg",
+          "duration": {
+            "type": "indefinite",
+            "defaultSeconds": 1200,
+            "triggerName": "Klaar: ga door naar de volgende stap"
+          },
+          "startTrigger": {
+            "type": "afterStep",
+            "stepId": "bulk"
+          }
+        },
+        {
+          "stepId": "fridge",
+          "name": "Nacht in de koelkast",
+          "description": "Plan 12 uur in de koelkast. 8 tot 16 uur is een richtvenster, geen harde houdbaarheidsgrens; de eerdere rijs en echte koelkasttemperatuur bepalen mee.\n\nDek de mand of kom ook bovenop af met een deksel, bord of zak tegen uitdrogen. De bebloemde doek blijft binnenin als steun; alleen die doek is minder betrouwbaar tegen uitdrogen. Zet bij circa 4 °C weg voor de koude narijs.\n\nVerwarm de oven tegen het einde van de rijs tot 230 °C. Verwarm de broodbol alleen leeg mee als de fabrikant dit toestaat, met de aanlooptijd die bij jouw bol hoort. Laat het deeg koud tot ook de bol heet is. Voorverwarmen loopt naast deze stap, niet als extra uur erna.\n\nDoor als: Gevormd en afgedekt, iets verder gerezen. De koude nacht remt; zij zet het proces niet stil.\n\nVer gerezen? Bak eerder. Langer koelen hangt af van eerdere rijs en koelkasttemperatuur; 16 uur is geen houdbaarheidsgrens. Voorverwarmen telt mee als koude tijd.",
+          "task": "deeg",
+          "duration": {
+            "type": "indefinite",
+            "defaultSeconds": 43200,
+            "triggerName": "Klaar: ga door naar de volgende stap"
+          },
+          "startTrigger": {
+            "type": "afterStep",
+            "stepId": "shape"
+          }
+        },
+        {
+          "stepId": "bake",
+          "name": "Bakken",
+          "description": "Keer het koude deeg op bakpapier, snijd het in en zet in de hete broodbol. Bak op 230 °C: 20 minuten met deksel, daarna 25-30 minuten zonder deksel tot de korst goed bruin is. Een extra waterbak is niet nodig.\n\nTwee broden na elkaar? Laat het tweede afgedekt in de koelkast. Warm de lege bol opnieuw op en herhaal beide bakdelen; die extra ronde staat niet in de planning voor één brood.\n\nDoor als: Eerst 20 minuten met deksel. Daarna zonder deksel tot de korst goed bruin is; met kernthermometer rond 97 °C.\n\nControleer vanaf 25 minuten zonder deksel. Nog bleek? Bak langer. Te donker? Verlaag de oventemperatuur of scherm de bovenkant af.",
+          "task": "oven",
+          "duration": {
+            "type": "indefinite",
+            "defaultSeconds": 3000,
+            "triggerName": "Klaar: ga door naar de volgende stap"
+          },
+          "startTrigger": {
+            "type": "afterStep",
+            "stepId": "fridge"
+          },
+          "alerts": [
+            {
+              "event": "start",
+              "offsetSeconds": 1200,
+              "message": "Haal het deksel eraf. Bak nog 25 tot 30 minuten op 230 °C."
+            },
+            {
+              "event": "start",
+              "offsetSeconds": 2700,
+              "message": "Controleer de korst; goed bruin en kern circa 97 °C. Bak langer als het nodig is."
+            }
+          ]
+        },
+        {
+          "stepId": "cool",
+          "name": "Afkoelen en aansnijden",
+          "description": "Haal het brood uit de bol en laat onafgedekt op een rooster afkoelen.\n\nDoor als: Minstens 2 uur afgekoeld, liefst tot de kruim niet meer warm is.\n\nNog warm? Wacht met snijden om kleffe kruim te voorkomen. Laat langer onafgedekt op het rooster afkoelen, buiten de hete bol.",
+          "task": "deeg",
+          "duration": {
+            "type": "indefinite",
+            "defaultSeconds": 7200,
+            "triggerName": "Klaar: ga door naar de volgende stap"
+          },
+          "startTrigger": {
+            "type": "afterStep",
+            "stepId": "bake"
+          }
+        }
+      ]
+    }
+  ],
+  "resourceConstraints": [
+    {
+      "task": "deeg",
+      "maxConcurrent": 1
+    },
+    {
+      "task": "oven",
+      "maxConcurrent": 1
+    }
+  ],
+  "metadata": {
+    "source": "https://epologee.github.io/sourdough/",
+    "doughTemperatureC": 21
+  }
+}

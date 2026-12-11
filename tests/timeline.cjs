@@ -235,3 +235,67 @@ test('Moving the start slider keeps earlier and later times on today', async () 
     }
   } finally { await browser.close(); }
 });
+
+test('Rhylthyme link exports the fixed default recipe', async () => {
+  const program = JSON.parse(require('node:fs').readFileSync(path.resolve(__dirname, '../rhylthyme.json'), 'utf8'));
+  assert.equal(program.startTrigger.type, 'manual');
+  assert.equal(program.metadata.doughTemperatureC, 21);
+  assert.equal(program.tracks[0].steps.length, 7);
+  assert.equal(program.tracks[0].steps[2].duration.defaultSeconds, 10 * 3600);
+  assert.deepEqual(program.tracks[0].steps[5].alerts.map(alert => alert.offsetSeconds), [20 * 60, 45 * 60]);
+  assert.match(program.tracks[0].steps[3].description, /20 minuten/);
+  assert.match(program.tracks[0].steps[4].description, /8 tot 16 uur/);
+  const browser = await chromium.launch({ headless: true, ...(process.env.BROWSER_EXECUTABLE ? { executablePath: process.env.BROWSER_EXECUTABLE } : {}) });
+  try {
+    const page = await browser.newPage();
+    await page.goto(process.env.APP_URL || pathToFileURL(path.resolve(__dirname, '../index.html')).href);
+    await page.locator('#recipe-house').click();
+    const exportedUrl = await page.locator('#rhylthyme-link').getAttribute('href');
+    assert.equal(exportedUrl, 'rhylthyme.json');
+    await page.locator('#dough-temperature').selectOption('27');
+    assert.equal(await page.locator('#rhylthyme-link').getAttribute('href'), exportedUrl);
+    assert.match(await page.locator('#rhylthyme-link').innerText(), /standaard 21 °C/);
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async value => { window.copiedRecipeUrl = value; } } });
+    });
+    await page.getByRole('button', { name: 'Kopieer Rhylthyme-link voor Yoris', exact: true }).click();
+    assert.equal(await page.evaluate(() => window.copiedRecipeUrl), new URL('rhylthyme.json', page.url()).href);
+    assert.equal(await page.locator('#export-status').innerText(), 'Link gekopieerd');
+    await page.evaluate(() => { navigator.clipboard.writeText = async () => { throw new Error('Permission denied'); }; });
+    await page.locator('#copy-rhylthyme').click();
+    assert.match(await page.locator('#export-status').innerText(), /Kopiëren mislukt/);
+    assert.equal(await page.locator('#rhylthyme-link').isVisible(), true);
+    for (const recipe of ['jorn', 'michiel']) {
+      await page.locator(`#recipe-${recipe}`).click();
+      assert.equal(await page.locator('#rhylthyme-link').getAttribute('href'), `rhylthyme-${recipe}.json`);
+      const data = JSON.parse(require('node:fs').readFileSync(path.resolve(__dirname, `../rhylthyme-${recipe}.json`), 'utf8'));
+      assert.equal(data.tracks[0].steps.length, recipe === 'jorn' ? 9 : 5);
+      assert.equal(data.startTrigger.type, 'manual');
+    }
+  } finally { await browser.close(); }
+});
+
+
+test('Recipe hashes survive reload and glossary navigation', async () => {
+  const browser = await chromium.launch({ headless: true, ...(process.env.BROWSER_EXECUTABLE ? { executablePath: process.env.BROWSER_EXECUTABLE } : {}) });
+  try {
+    const page = await browser.newPage();
+    const base = (process.env.APP_URL || pathToFileURL(path.resolve(__dirname, '../index.html')).href).split('#')[0];
+    for (const [hash, recipe] of [['jorn', 'jorn'], ['michiel', 'michiel'], ['yoris', 'house']]) {
+      await page.goto(base + '#' + hash);
+      assert.equal(await page.locator(`#recipe-${recipe}`).getAttribute('aria-pressed'), 'true');
+      await page.reload();
+      assert.equal(await page.locator(`#recipe-${recipe}`).getAttribute('aria-pressed'), 'true');
+    }
+    await page.locator('.step:visible a[href="#word-ripe"]').click();
+    assert.equal(new URL(page.url()).hash, '#yoris');
+    await page.reload();
+    assert.equal(await page.locator('#recipe-house').getAttribute('aria-pressed'), 'true');
+    await page.locator('#recipe-jorn').click();
+    assert.equal(new URL(page.url()).hash, '#jorn');
+    await page.reload();
+    assert.equal(await page.locator('#recipe-jorn').getAttribute('aria-pressed'), 'true');
+    await page.evaluate(() => { location.hash = 'michiel'; });
+    await page.waitForFunction(() => document.getElementById('recipe-michiel').getAttribute('aria-pressed') === 'true');
+  } finally { await browser.close(); }
+});
