@@ -74,9 +74,9 @@ test('Recipe selection preserves amounts and propagates timing', async () => {
     await page.getByRole('button', { name: 'Jorn', exact: true }).click();
     assert.equal((await steps())[5].duration, 16);
     await page.emulateMedia({ media: 'print' });
-    assert.match(await page.locator('#print-meta').innerText(), /Jorn/);
+    assert.match(await page.locator('.paper-meta').innerText(), /Jorn/);
     assert.equal(await page.locator('.sidebar').isVisible(), false);
-    assert.equal(await page.locator('.step-icon').first().isVisible(), true);
+    assert.equal(await page.locator('.paper-number').first().isVisible(), true);
     await page.emulateMedia({ media: 'screen' });
     await set('autolyse-minutes', 40); await set('bulk-hours', 3); await set('fridge-hours', 12);
     await set('shaping-minutes', ''); await set('preheat-minutes', '');
@@ -142,14 +142,19 @@ test('Recipe selection preserves amounts and propagates timing', async () => {
     assert.equal(await page.locator('#bulk-hours').inputValue(), '3');
     assert.equal(await page.locator('#shaping-minutes').inputValue(), '');
     assert.equal(await page.locator('#preheat-minutes').inputValue(), '');
-    for (const mode of ['jorn', 'house']) {
+    for (const mode of ['michiel', 'jorn', 'house']) {
       await page.locator(`#recipe-${mode}`).click();
       await page.emulateMedia({ media: 'print' });
       assert.equal(await page.locator('button:visible').count(), 0);
       assert.equal(await page.locator('input:visible').count(), 0);
       assert.equal(await page.locator('select:visible').count(), 0);
-      assert.equal(await page.locator('.step:visible').count(), mode === 'house' ? 7 : 9);
-      assert.equal(await page.locator('#baking-words dd').first().isVisible(), true);
+      assert.equal(await page.locator('.paper-step:visible').count(), mode === 'house' ? 7 : mode === 'jorn' ? 9 : 5);
+      const pdf = await page.pdf({ format: 'A4', printBackground: true });
+      assert.equal((pdf.toString('latin1').match(/\/Type\s*\/Page\b/g) || []).length, 1, `${mode} prints on one A4`);
+      for (const step of await steps()) {
+        for (const amount of step.ingredients || []) assert.ok((await page.locator('.print-recipe').innerText()).includes(amount));
+      }
+      assert.equal(await page.locator('#baking-words dd').first().isVisible(), false);
       await page.emulateMedia({ media: 'screen' });
     }
     for (const width of [390, 768, 1024, 1920]) {
