@@ -46,3 +46,7 @@ Readiness and recovery stay visible together in the selected operation card. Rec
 The print composition follows the original recipe sheet: warm serif typography, numbered operations and quantities near the method. It is not a reduction of the screen cards. The first two recipes use their canonical methods directly; the third uses an editorial print summary alongside canonical amounts and calculated times. The summary retains observable readiness, temperature references, unknown shaping time, the manufacturer condition for heating the empty pot and the complete two-loaf process. Each recipe, including its oven finish, fits one portrait A4 at normal print scale.
 
 The start-time slider selects a clock time today, including times before now for a bake already underway. It never advances an earlier selection to tomorrow. The now action returns to the current instant.
+
+Each recipe offers its own static Rhylthyme link above the steps. The third recipe uses 21 °C; visible labels distinguish fixed defaults from current planner settings. The adjacent copy action copies the hosted JSON URL. Rhylthyme owns the start moment, and readiness steps require manual completion.
+
+Recipe selection is reflected in #michiel, #jorn or #yoris and restored on reload. Internal reference links scroll to their target without replacing that recipe hash.
