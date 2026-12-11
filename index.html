@@ -125,25 +125,33 @@
     .timing-advice { margin-top: 8px; font-size: 13px; line-height: 1.45; }
     .timing-advice summary { cursor: pointer; min-height: 32px; padding: 4px 0; }
     .timing-advice p { margin-top: 6px; }
-    .house-planner { --gantt-label: 185px; margin-bottom: 24px; }
-    .planner-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+    .house-planner { --gantt-label: 132px; margin-bottom: 16px; }
+    .planner-heading { display: flex; justify-content: flex-end; margin-bottom: 6px; }
+    .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .planner-temperature .control-group { flex-direction: row; align-items: center; gap: 8px; }
+    .planner-temperature select { min-height: 32px; padding: 4px 8px; font-size: 13px; }
     .planner-heading h2 { font: 650 26px/1.2 var(--headings); }
     .planner-temperature { display: flex; align-items: center; gap: 8px; }
     .planner-temperature label { white-space: nowrap; }
     .planner-temperature select { width: auto; max-width: 220px; }
-    .gantt-axis { margin-left: var(--gantt-label); position: relative; height: 60px; }
+    .gantt-axis { margin-left: var(--gantt-label); position: relative; height: 64px; }
+    .gantt-output-time { position: absolute; top: 45px; transform: translateX(-100%); white-space: nowrap; font-size: 11px; background: var(--base-fill); padding: 0 3px; z-index: 1; }
+    .gantt-output-line { position: absolute; top: 0; bottom: 0; border-left: 1px dashed var(--action-fill); z-index: 1; }
+    .gantt-bar.open { background: transparent !important; border-style: dashed; }
     .gantt-day { position: absolute; top: 0; height: 28px; padding-left: 6px; border-left: 1px solid var(--control-edge); font-size: 13px; font-weight: 650; white-space: nowrap; overflow: hidden; }
+    .gantt-day:first-child { left: calc(-1 * var(--gantt-label)) !important; width: var(--gantt-label) !important; border-left: 0; padding-left: 0; }
+    .gantt-day.final-day:not(:first-child) { left: auto !important; right: 0; width: auto !important; padding: 0 4px; border-left: 0; overflow: visible; text-align: right; }
     .gantt-tick { position: absolute; top: 33px; transform: translateX(-50%); font: 12px var(--numbers); color: var(--secondary); }
-    .gantt-row { width: 100%; display: grid; grid-template-columns: var(--gantt-label) minmax(0, 1fr); align-items: stretch; min-height: 56px; padding: 0; border: 0; border-top: 1px solid var(--separator); background: transparent; text-align: left; color: var(--primary); }
+    .gantt-row { width: 100%; display: grid; grid-template-columns: var(--gantt-label) minmax(0, 1fr); align-items: stretch; min-height: 36px; padding: 0; border: 0; border-top: 1px solid var(--separator); background: transparent; text-align: left; color: var(--primary); }
     .gantt-row[aria-pressed=true] { background: var(--selection-fill); outline: 1px solid var(--control-edge); outline-offset: -1px; }
-    .gantt-label { display: flex; align-items: center; gap: 8px; padding: 9px 10px 9px 0; font-size: 13px; font-weight: 650; line-height: 1.25; }
+    .gantt-label { display: flex; align-items: center; gap: 8px; padding: 5px 8px 5px 0; font-size: 12px; font-weight: 650; line-height: 1.25; }
     .gantt-label svg { width: 21px; height: 21px; flex: 0 0 21px; }
     .gantt-label small { display: block; white-space: nowrap; font: 10px/1.5 var(--numbers); font-weight: 400; color: var(--secondary); }
-    .gantt-track { position: relative; overflow: hidden; min-height: 54px; }
+    .gantt-track { position: relative; overflow: hidden; min-height: 36px; }
     .gantt-night { position: absolute; top: 0; bottom: 0; background: #503c2815; }
     .gantt-grid { position: absolute; top: 0; bottom: 0; border-left: 1px solid var(--separator); }
-    .gantt-bar { position: absolute; top: 17px; height: 12px; min-width: 2px; border: 1px solid var(--control-edge); background: var(--action-fill); }
-    .gantt-reference { position: absolute; top: 34px; height: 6px; background: #6f8c72; border: 1px solid #314c36; }
+    .gantt-bar { position: absolute; top: 9px; height: 12px; min-width: 2px; border: 1px solid var(--control-edge); background: var(--action-fill); }
+    .gantt-reference { position: absolute; top: 24px; height: 5px; background: #6f8c72; border: 1px solid #314c36; }
     .gantt-reference.minimum { border-right: 0; background: linear-gradient(90deg, #6f8c72, #6f8c7233); }
     .gantt-key { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 12px; font-size: 12px; color: var(--secondary); }
     .gantt-key i { display: inline-block; vertical-align: middle; width: 20px; height: 7px; margin-right: 5px; background: var(--action-fill); }
@@ -151,7 +159,7 @@
     .gantt-key .planned { border: 1px solid var(--primary); background: linear-gradient(90deg, var(--input-fill) 50%, #2e241c 50%); }
     .gantt-print { display: none; }
     .timeline.house { display: block; }
-    @media (max-width: 600px) { .house-planner { --gantt-label: 122px; } .gantt-label { font-size: 12px; gap: 5px; } .gantt-label svg { width: 18px; height: 18px; flex-basis: 18px; } .gantt-day { font-size: 11px; } .gantt-tick { font-size: 10px; } .planner-heading h2 { font-size: 24px; } .planner-temperature select { font-size: 13px; } }
+    @media (max-width: 600px) { .house-planner { --gantt-label: 104px; } .gantt-label { font-size: 12px; gap: 5px; } .gantt-label svg { width: 18px; height: 18px; flex-basis: 18px; } .gantt-day { font-size: 11px; } .gantt-tick { font-size: 10px; } .planner-heading h2 { font-size: 24px; } .planner-temperature select { font-size: 13px; } }
     @media print { .house-planner { break-inside: avoid; } .gantt-screen, .planner-temperature { display: none; } .gantt-print { display: block; } .step .window-band { background: #aaa !important; } .step .window-marker { background: black !important; } .gantt-row { color: black; } .gantt-night { background: #eee !important; } .gantt-bar { background: #555 !important; } .gantt-reference { background: #aaa !important; } .timeline.house .step[hidden] { display: flex !important; } }
     .step a { color: inherit; text-decoration-style: dotted; text-underline-offset: 3px; }
     .recipe-note { margin-bottom: 20px; color: var(--secondary); font-size: 14px; line-height: 1.5; }
@@ -215,7 +223,7 @@
       .timing-advice summary { list-style: none; min-height: 0; }
       .finish-row { break-inside: avoid; }
       .resources { display: none; }
-      #baking-words { display: block; font-size: 9pt; }
+      #baking-words { display: block; font-size: 9pt; break-inside: avoid; }
       #baking-words dl { line-height: 1.3; }
       #baking-words dt { margin-top: 6px; break-after: avoid; }
       #baking-words dd { margin: 2px 0 6px; break-inside: avoid; }
@@ -327,11 +335,10 @@
 
     <div class="main">
       <section class="house-planner" id="house-planner" hidden aria-label="Bakplanning op een tijdas">
-        <div class="planner-heading"><h2>Van starter tot brood</h2><div class="planner-temperature" id="planner-temperature"></div></div>
+        <div class="planner-heading"><h2 class="visually-hidden">Bakplanning</h2><div class="planner-temperature" id="planner-temperature"></div></div>
         <div id="gantt"></div>
-        <div class="gantt-key"><span><i class="planned" aria-hidden="true"></i>Dikke balk: receptduur</span><span><i class="reference" aria-hidden="true"></i>Dunne balk: verwachte afronding</span><span>Donkere kolom: nacht</span></div>
+        <div class="gantt-key"><span><i class="reference" aria-hidden="true"></i>Groen: moment om te beoordelen, geen deadline</span></div>
       </section>
-      <p class="recipe-note" id="house-note" hidden>Voor 1 brood; verdubbel voor 2. <span class="screen-only">Kies een stap voor hoeveelheden en herkenningspunten.</span> De controlevensters zijn geen deadlines. Nog niet proefgebakken.</p>
       <div class="timeline" id="timeline" role="list" aria-label="Bakstappen"></div>
       <div id="finish" role="status" aria-live="polite" aria-atomic="true"></div>
       <details class="resources" id="baking-words">
@@ -349,7 +356,7 @@
       </details>
       <details class="resources" id="house-sources" hidden>
         <summary>Onderbouwing van het proefrecept</summary>
-        <p>Werkwijze aangepast aan een broodbol: <a href="https://www.theperfectloaf.com/beginners-sourdough-bread/" target="_blank" rel="noopener">The Perfect Loaf</a> en <a href="https://www.kingarthurbaking.com/recipes/naturally-leavened-sourdough-bread-recipe" target="_blank" rel="noopener">King Arthur Baking</a>. Temperatuur en eerste rijs: <a href="https://thesourdoughjourney.com/wp-content/uploads/2024/01/The-The-SECRET-of-Bulk-Fermentation-Measuring-Dough-Temperature-and-Percentage-Rise.pdf" target="_blank" rel="noopener">The Sourdough Journey (2024)</a>, een praktijkreferentie voor vergelijkbaar deeg met 20% starter en een koelkastnacht; geen gevalideerde voorspelling voor dit recept. Starteractiviteit verschilt sterk: <a href="https://www.kingarthurbaking.com/blog/2025/03/13/sourdough-feeding-ratios" target="_blank" rel="noopener">King Arthur, voedingsproef (2025)</a>. Daarom heeft de starter nog geen numeriek rijpheidsvenster bij jouw temperatuur. Over tijd, temperatuur en deegstructuur: <a href="https://www.mdpi.com/2304-8158/13/13/2132" target="_blank" rel="noopener">Sourdough Bread Quality: Facts and Factors (2024)</a>. Dit is een praktische afleiding, geen wetenschappelijk bewezen winnaar.</p>
+        <p>Voor 1 brood; verdubbel alle hoeveelheden voor 2. Dit proefrecept is nog niet proefgebakken. Werkwijze aangepast aan een broodbol: <a href="https://www.theperfectloaf.com/beginners-sourdough-bread/" target="_blank" rel="noopener">The Perfect Loaf</a> en <a href="https://www.kingarthurbaking.com/recipes/naturally-leavened-sourdough-bread-recipe" target="_blank" rel="noopener">King Arthur Baking</a>. Temperatuur en eerste rijs: <a href="https://thesourdoughjourney.com/wp-content/uploads/2024/01/The-The-SECRET-of-Bulk-Fermentation-Measuring-Dough-Temperature-and-Percentage-Rise.pdf" target="_blank" rel="noopener">The Sourdough Journey (2024)</a>, een praktijkreferentie voor vergelijkbaar deeg met 20% starter en een koelkastnacht; geen gevalideerde voorspelling voor dit recept. Starteractiviteit verschilt sterk: <a href="https://www.kingarthurbaking.com/blog/2025/03/13/sourdough-feeding-ratios" target="_blank" rel="noopener">King Arthur, voedingsproef (2025)</a>. Daarom heeft de starter nog geen numeriek rijpheidsvenster bij jouw temperatuur. Over tijd, temperatuur en deegstructuur: <a href="https://www.mdpi.com/2304-8158/13/13/2132" target="_blank" rel="noopener">Sourdough Bread Quality: Facts and Factors (2024)</a>. Dit is een praktische afleiding, geen wetenschappelijk bewezen winnaar.</p>
       </details>
       <details class="resources" id="technique-links">
         <summary>Kneden en vouwen · Wat Schaft de Podcast</summary>
@@ -556,8 +563,7 @@
         { title: 'Mengen, vouwen en rijzen', icon: 'rise', minutes: (bulk.min + bulk.max) / 2 * 60, durationLabel: 'midden van het referentievenster', desc: 'Meng de <a href="#word-ripe">rijpe starter</a> en het zout goed door het deeg. Zet in de bak met deksel, met ruimte om te groeien; luchtdicht hoeft niet. Markeer het beginniveau. Doe na 30, 60 en 90 minuten een <a href="#word-fold">vouwronde</a> en dek tussendoor weer af.', ingredients: ['100 g rijpe starter', '10 g zout'], tip: 'De ingeplande tijd omvat mengen en vouwen. Het referentievenster hoort bij de gekozen deegtemperatuur; veranderde temperatuur, bloem en starteractiviteit kunnen het verschuiven.' },
         { title: 'Vormen en rusten', icon: 'shape', minutes: 20 + (shape ?? 0), unknown: shape === null, durationLabel: shape === null ? '20 min rust + vormtijd onbekend' : null, desc: 'Maak een losse bol op een licht bebloemd werkblad. Laat onder een doek rusten. Vorm daarna opnieuw en <a href="#word-shape">breng op spanning</a>. Leg met de gladde bovenkant naar onder in een mand of kom met een goed bebloemde doek.', tip: 'Twee broden? Laat samen rijzen in een ruime bak en verdeel vóór het vormen. Geef ieder brood een eigen mand of kom; een tweede luchtdichte bak is niet nodig.' },
         { title: 'Nacht in de koelkast', icon: 'fridge', minutes: 12 * 60, desc: 'Dek de mand of kom ook bovenop af met een deksel, bord of zak tegen uitdrogen. De bebloemde doek blijft binnenin als steun; alleen die doek is minder betrouwbaar tegen uitdrogen. Zet bij circa 4 °C weg voor de <a href="#word-cold">koude narijs</a>.', tip: 'Verwarm de oven tegen het einde van de rijs tot 230 °C. Verwarm de broodbol alleen leeg mee als de fabrikant dit toestaat, met de aanlooptijd die bij jouw bol hoort. Laat het deeg koud tot ook de bol heet is. Voorverwarmen loopt naast deze stap, niet als extra uur erna.' },
-        { title: 'Bakken · deksel erop', icon: 'covered', minutes: 20, desc: 'Keer het koude deeg op bakpapier, snijd de bovenkant in en zet voorzichtig in de hete broodbol. Bak met het deksel erop. De bol houdt de stoom uit het deeg vast; een extra waterbak is niet nodig.', tip: 'Bak je twee broden na elkaar? Laat het tweede afgedekt in de koelkast tot het aan de beurt is.' },
-        { title: 'Bakken · korst kleuren', icon: 'crust', minutes: 30, durationLabel: 'circa 25-30 min', desc: 'Haal het deksel eraf en bak verder tot de korst klaar is.', tip: 'Voor het tweede brood: verwarm de lege broodbol opnieuw circa 15 minuten op 230 °C en herhaal beide bakstappen. Die extra bakronde staat niet in de richttijd voor één brood.' },
+        { title: 'Bakken', icon: 'covered', minutes: 50, durationLabel: '20 min dicht + 25-30 min open', desc: 'Keer het koude deeg op bakpapier, snijd het in en zet in de hete broodbol. Bak op <strong>230 °C: 20 minuten met deksel</strong>, daarna <strong>25-30 minuten zonder deksel</strong> tot de korst goed bruin is. Een extra waterbak is niet nodig.', tip: 'Twee broden na elkaar? Laat het tweede afgedekt in de koelkast. Warm de lege bol opnieuw op en herhaal beide bakdelen; die extra ronde staat niet in de planning voor één brood.' },
         { title: 'Afkoelen en aansnijden', icon: 'crust', minutes: 120, durationLabel: 'minstens 2 uur', desc: 'Haal het brood uit de bol en laat onafgedekt op een rooster afkoelen.' }
       ]);
     }
@@ -578,8 +584,7 @@
         { kind: 'Rijpheid bepaalt', context: `circa ${temperature} °C deeg`, min: bulk.min * 60, max: bulk.max * 60, ready: `Luchtig, belletjes en circa ${bulk.rise}% volumegroei als eerste richtpunt bij ${temperature} °C. Beoordeel samen; ijk dit na je eerste broden.`, advice: 'Eerder voldoende gerezen? Ga eerder vormen; de klok hoeft niet af te lopen. Nog compact? Wacht en controleer de deegtemperatuur. Slap, inzakkend en moeilijk op spanning te brengen? Vorm voorzichtig en verkort de verdere rijs; een vormbrood of focaccia kan dan beter lukken.' },
         { kind: 'Korte rust', context: 'plus actief vormen', min: 20, max: 20, point: true, ready: 'Het deeg ontspant na het voorvormen; vorm daarna de gladde buitenkant op spanning.', advice: 'Veert het direct terug of scheurt het? Geef enkele minuten extra rust. Dek af; voorkom een droge huid. De actieve vormtijd staat los van deze rust.' },
         { kind: 'Koude buffer', context: 'circa 4 °C koelkast', min: 8 * 60, max: 16 * 60, ready: 'Gevormd en afgedekt, iets verder gerezen. De koude nacht remt; zij zet het proces niet stil.', advice: 'Bak eerder binnen je planning als het deeg duidelijk ver gerezen is. Langer koud laten staan kan, maar hangt van eerdere rijs en werkelijke koelkasttemperatuur af. 16 uur is geen harde houdbaarheidsgrens. Tel het wachten tijdens voorverwarmen mee als koude tijd.' },
-        { kind: 'Timer', context: '230 °C · afgedekt', min: 20, max: 20, point: true, ready: 'Na circa 20 minuten gaat het deksel eraf voor de korstfase.', advice: 'De kamertemperatuur bepaalt deze fase nauwelijks. Een oven die te koud bakt of niet goed voorverwarmd is wel. Neem de korstkleur pas in de volgende fase als eindpunt.' },
-        { kind: 'Gaarheid bepaalt', context: '230 °C · open', min: 25, max: 30, ready: 'Goed gebruinde korst; controleer vanaf 25 minuten. Met kernthermometer: rond 97 °C.', advice: 'Nog bleek? Bak langer en controleer opnieuw. Kleurt hij te snel donker? Verlaag de temperatuur of scherm de bovenkant af. Een timer alleen bewijst geen gaarheid.' },
+        { kind: 'Timer, dan gaarheid', context: '230 °C', min: 45, max: 50, ready: 'Eerst 20 minuten met deksel. Daarna zonder deksel tot de korst goed bruin is; met kernthermometer rond 97 °C.', advice: 'Na 20 minuten gaat het deksel eraf. Controleer de korst vanaf 25 minuten zonder deksel. Nog bleek? Bak langer. Te snel donker? Verlaag de temperatuur of scherm de bovenkant af. Kamertemperatuur bepaalt dit nauwelijks; de werkelijke ovenwarmte wel.' },
         { kind: 'Minimum', context: 'op een rooster', min: 120, max: null, minimum: true, ready: 'Minstens 2 uur afgekoeld, liefst tot de kruim niet meer warm is.', advice: 'Nog warm? Wacht langer: de kruim kan bij vroeg snijden klef lijken. Langer afkoelen is geen probleem; laat het brood uit de hete bol en onafgedekt op het rooster.' }
       ][index];
     }
@@ -612,7 +617,7 @@
         const cursor = date.getTime();
         const next = new Date(date); next.setDate(next.getDate() + 1);
         const from = Math.max(start, cursor), to = Math.min(end, next.getTime());
-        days += `<span class="gantt-day" style="left:${percent(from)}%;width:${(to - from) / span * 100}%">${DAYS_NL[date.getDay()]} ${date.getDate()}/${date.getMonth() + 1}</span>`;
+        days += `<span class="gantt-day${to === end ? ' final-day' : ''}" style="left:${percent(from)}%;width:${(to - from) / span * 100}%">${DAYS_NL[date.getDay()]} ${date.getDate()}/${date.getMonth() + 1}</span>`;
         date = next;
       }
       for (let cursor = day.getTime(); cursor < end; cursor += 6 * 3600000) {
@@ -625,7 +630,9 @@
         if (dayBrightness(new Date(cursor)) > 0.5) continue;
         nights += `<i class="gantt-night" style="left:${percent(cursor)}%;width:${Math.min(30 * 60000, end - cursor) / span * 100}%"></i>`;
       }
-      const shortNames = ['Starter', 'Bloem + water', 'Eerste rijs', 'Vormen', 'Koelkastnacht', 'Bakken · dicht', 'Bakken · open', 'Afkoelen'];
+      const shortNames = ['Starter', 'Bloem+water', 'Eerste rijs', 'Vormen', 'Koelkast', 'Bakken', 'Afkoelen'];
+      const ovenTime = steps[5].end;
+      const ovenPosition = percent(ovenTime.getTime());
       const rows = steps.map((step, index) => {
         const guide = timingGuidance(index);
         const left = percent(step.start.getTime());
@@ -634,9 +641,12 @@
         const min = guide.min == null ? 0 : percent(step.start.getTime() + guide.min * 60000);
         const max = guide.max == null ? percent(step.start.getTime() + (guide.min || 0) * 60000 + 3600000) : percent(step.start.getTime() + guide.max * 60000);
         const reference = guide.unknown ? '' : `<i class="gantt-reference ${guide.minimum ? 'minimum' : ''}" style="left:${min}%;width:${guide.minimum ? 100 - min : Math.max(0.35, max - min)}%"></i>`;
-        return `<button type="button" class="gantt-row" data-step="${index}" aria-pressed="${selectedHouseStep === index}" aria-label="${step.title}: ${step.durationLabel || formatDuration(step.duration)}. Toon stap"><span class="gantt-label"><span aria-hidden="true">${stepIcon(step.icon)}</span><span>${shortNames[index]}<small>${step.startUncertain ? '≥ ' : ''}${formatTime(step.start)} · ${step.unknown ? '20m+?' : step.duration < 1 ? `${step.minutes}m` : formatDuration(step.duration)}</small></span></span><span class="gantt-track" aria-hidden="true">${nights}${grid}<i class="gantt-bar" style="left:${left}%;width:${width}%;background:${colors.bg};border-color:${colors.text}"></i>${reference}</span></button>`;
+        const plannedBar = index === 5
+          ? `<i class="gantt-bar" style="left:${left}%;width:${width * 20 / 50}%;background:${colors.text};border-color:${colors.text}"></i><i class="gantt-bar open" style="left:${left + width * 20 / 50}%;width:${width * 30 / 50}%;border-color:${colors.text}"></i>`
+          : `<i class="gantt-bar" style="left:${left}%;width:${width}%;background:${colors.bg};border-color:${colors.text}"></i>`;
+        return `<button type="button" class="gantt-row" data-step="${index}" aria-pressed="${selectedHouseStep === index}" aria-label="${step.title}: ${step.durationLabel || formatDuration(step.duration)}. Toon stap"><span class="gantt-label"><span aria-hidden="true">${stepIcon(step.icon)}</span><span>${shortNames[index]}</span></span><span class="gantt-track" aria-hidden="true">${nights}${grid}<i class="gantt-output-line" style="left:${ovenPosition}%"></i>${plannedBar}${reference}</span></button>`;
       }).join('');
-      const axis = `<div class="gantt-axis">${days}${ticks}</div>`;
+      const axis = `<div class="gantt-axis">${days}${ticks}<span class="gantt-output-time" style="left:${ovenPosition}%">Uit oven <strong>≥ ${formatTime(ovenTime)}</strong></span></div>`;
       const printRows = rows.replace(/<button\b[^>]*>/g, '<div class="gantt-row">').replace(/<\/button>/g, '</div>');
       const markup = `<div class="gantt-screen">${axis}${rows}</div><div class="gantt-print">${axis}${printRows}</div>`;
       const gantt = document.getElementById('gantt');
@@ -869,8 +879,8 @@
         }
       }
 
-      finishTextEl.textContent = `${missingTiming() ? 'Op z’n vroegst' : isHouse() ? 'Uit de oven rond' : 'Vers brood om'} ${formatTime(finishTime)}`;
-      finishSubEl.textContent = isHouse() ? `${formatDate(finishTime)} · vormtijd nog onbekend. Aansnijden op z’n vroegst ${formatTime(steps.at(-1).end)} ${formatDate(steps.at(-1).end)}.` : `${formatDate(finishTime)}: ${missingTiming() ? 'nog zonder vormtijd of voorverwarmen.' : 'even laten afkoelen!'}`;
+      finishTextEl.textContent = `${isHouse() ? 'Uit de oven ≥' : missingTiming() ? 'Op z’n vroegst' : 'Vers brood om'} ${formatTime(finishTime)}`;
+      finishSubEl.textContent = isHouse() ? `${formatDate(finishTime)} · vormtijd nog onbekend. Aansnijden op z’n vroegst ${formatTime(steps.at(-1).end)} ${formatDate(steps.at(-1).end)}.` : `${formatDate(finishTime)}: ${missingTiming() ? `nog zonder ${[optionalMinutes(shapingMinutes) === null ? 'vormtijd' : '', optionalMinutes(preheatMinutes) === null ? 'voorverwarmen' : ''].filter(Boolean).join(' en ')}.` : 'even laten afkoelen!'}`;
 
       const startTime = getStartTime();
       printMeta.textContent = `${recipeName()} · Start: ${formatTime(startTime)} ${formatDate(startTime)} · ${isFridge() ? 'Koelkastrijs' : 'Kamertemperatuur'} ${isHouse() ? 12 : getRiseHours()}u${isHouse() ? ` · Eerste rijs circa ${doughTemperature.value} °C` : ''}`;
@@ -889,7 +899,6 @@
         document.getElementById('dough-temperature-help').hidden = true;
       }
       document.getElementById('dough-temperature-group').hidden = !isHouse();
-      document.getElementById('house-note').hidden = !isHouse();
       document.getElementById('house-sources').hidden = !isHouse();
       document.getElementById('starter-maintenance').hidden = isHouse();
       fridgeGroup.style.display = isFridge() && !isHouse() ? 'block' : 'none';
