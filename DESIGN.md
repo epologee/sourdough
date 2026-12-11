@@ -1,6 +1,6 @@
 # Baking schedule
 
-A home baker plans a loaf, then checks quantities between mixing, waiting and heating the oven. The two named recipes, their step order, quantities, independent timing controls and day/night indication remain the product's structure.
+A home baker plans a loaf, then checks quantities between mixing, waiting and heating the oven. The named recipes, their step order, quantities, independent timing controls and day/night indication remain the product's structure.
 
 ## Character
 
@@ -18,7 +18,7 @@ Observed 11 December 2026: [Sous, Deborah Etsenake](https://deborahetsenake.com/
 
 ## Information homes
 
-- Recipe names: the two large selectors.
+- Recipe names: the large selectors.
 - Start time: the start-time control; the adjacent button resets it to now.
 - Chosen rest durations: their controls; step durations repeat them because the timeline must remain usable while the controls are off screen.
 - Temperature and visual readiness: the method for the relevant step, without another sidebar explanation.
@@ -26,4 +26,4 @@ Observed 11 December 2026: [Sous, Deborah Etsenake](https://deborahetsenake.com/
 - The 15-minute rest remains explicit in the shaping step and is excluded from active shaping minutes.
 - Starter maintenance and technique references stay separate from the bread schedule.
 
-Dates remain with steps to orient the baker after scrolling. The visible step marker is a 28 px outline icon for the actual operation: starter jar, mixing or resting bowl, hands and dough, rising bowl, shaping, refrigerator, thermometer, covered pot, oven or baked loaf. The set shares one stroke weight and the step title supplies its meaning. Icons are decorative for assistive technology; ordered list semantics retain the sequence without repeating the title. Dates repeat deliberately for orientation after scrolling. Recipe data and calculations are unchanged.
+Dates remain with steps to orient the baker after scrolling. The visible step marker is a 28 px outline icon for the actual operation: starter jar, mixing or resting bowl, hands and dough, rising bowl, shaping, refrigerator, thermometer, covered pot, oven or baked loaf. The set shares one stroke weight and the step title supplies its meaning. Icons are decorative for assistive technology; ordered list semantics retain the sequence without repeating the title. Dates repeat deliberately for orientation after scrolling. A third experimental recipe uses the same visual grammar. Its timings remain estimates, include cooling, and retain uncertainty for active shaping. Observable readiness belongs beside the action; linked terms open one shared glossary. Covering instructions distinguish a lid during bulk fermentation from a cloth-lined proofing bowl with an outer cover. Quantities are for one loaf, with explicit doubling and sequential-baking guidance. The original two recipes retain their amounts and timing calculations.

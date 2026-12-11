@@ -82,7 +82,7 @@ test('Recipe selection preserves amounts and propagates timing', async () => {
       await page.setViewportSize({ width, height: 1000 });
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, `No horizontal overflow at ${width}px`);
     }
-    await page.locator('.main > .resources summary').click();
+    await page.locator('#technique-links summary').click();
     assert.equal(await page.getByRole('link', { name: 'Vormfilmpjes bij het zuurdesemrecept' }).isVisible(), true);
     await page.getByRole('button', { name: 'Michiel', exact: true }).click();
     assert.equal(await page.getByRole('link', { name: 'Vormfilmpjes bij het zuurdesemrecept' }).isVisible(), true);
@@ -91,6 +91,50 @@ test('Recipe selection preserves amounts and propagates timing', async () => {
     assert.equal((await steps())[0].start - initialStart, 3 * 3600000);
     await page.getByRole('button', { name: 'Starttijd op nu zetten' }).click();
     assert.equal((await steps())[0].start, initialStart);
+    await page.locator('#recipe-house').click();
+    assert.equal(await page.locator('#recipe-house').getAttribute('aria-pressed'), 'true');
+    let house = await steps();
+    assert.deepEqual(house.map(s => s.duration), [5, 40 / 60, 5, 20 / 60, 12, 1, 20 / 60, 0.5, 2]);
+    assert.deepEqual(house[0].ingredients, ['25 g basisstarter', '50 g bloem', '50 g water']);
+    assert.deepEqual(house[1].ingredients, ['450 g sterke tarwebloem', '300 g water']);
+    assert.deepEqual(house[2].ingredients, ['100 g rijpe starter', '10 g zout']);
+    assert.equal(house[3].endUncertain, true);
+    assert.equal(house[8].endUncertain, true);
+    assert.match(await page.locator('.step').nth(0).innerText(), /Dan heb je een rijpe starter/);
+    assert.match(await page.locator('.step').nth(2).innerText(), /30, 60 en 90 minuten/);
+    assert.match(await page.locator('.step').nth(2).innerText(), /bak met deksel/);
+    assert.match(await page.locator('.step').nth(4).innerText(), /deksel, bord of zak/);
+    assert.match(await page.locator('.step').nth(6).innerText(), /tweede afgedekt in de koelkast/);
+    assert.match(await page.locator('.step').nth(7).innerText(), /extra bakronde staat niet/);
+    await page.locator('.step a[href="#word-ripe"]').click();
+    assert.equal(await page.locator('#baking-words').getAttribute('open'), '');
+    assert.equal(await page.locator('#word-ripe').isVisible(), true);
+    assert.match(await page.locator('#word-ripe + dd').innerText(), /vóór hij duidelijk inzakt/);
+    await set('shaping-minutes', 10);
+    const houseFinish = await finish();
+    assert.match(await page.locator('#finish').innerText(), /Aansnijden rond/);
+    await set('bulk-hours', 6);
+    await set('starter-hours', 6);
+    await set('fridge-hours', 14);
+    assert.equal((await finish()) - houseFinish, 4 * 3600000);
+    await page.locator('#recipe-jorn').click();
+    assert.equal(await page.locator('#bulk-hours').inputValue(), '3');
+    assert.equal(await page.locator('#shaping-minutes').inputValue(), '');
+    assert.equal(await page.locator('#preheat-minutes').inputValue(), '');
+    await page.locator('#recipe-house').click();
+    assert.equal(await page.locator('#bulk-hours').inputValue(), '6');
+    assert.equal(await page.locator('#shaping-minutes').inputValue(), '10');
+    assert.equal(await page.locator('#preheat-minutes').inputValue(), '60');
+    await page.locator('#baking-words').evaluate(el => { el.open = false; });
+    await page.emulateMedia({ media: 'print' });
+    assert.equal(await page.locator('#baking-words dd').first().isVisible(), true);
+    assert.match(await page.locator('#print-meta').innerText(), new RegExp(await page.locator('#recipe-house').innerText()));
+    assert.equal(await page.locator('.step').last().isVisible(), true);
+    await page.emulateMedia({ media: 'screen' });
+    for (const width of [390, 768, 1024, 1920]) {
+      await page.setViewportSize({ width, height: 1000 });
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, `Third recipe fits ${width}px`);
+    }
     const contrast = (foreground, background) => {
       const luminance = color => color.match(/[\d.]+/g).slice(0, 3).map(Number).map(n => n / 255).map(n => n <= 0.04045 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4).reduce((sum, n, i) => sum + n * [0.2126, 0.7152, 0.0722][i], 0);
       const a = luminance(foreground), b = luminance(background);

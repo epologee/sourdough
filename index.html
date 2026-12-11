@@ -48,7 +48,7 @@
     .brand-image img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 55% 70%; transform: scale(1.8); transform-origin: 55% 70%; }
     h1 { font-family: var(--headings); font-size: 28px; letter-spacing: -0.035em; line-height: 1.05; font-weight: 700; }
     h1 em { display: block; font-style: italic; font-weight: 400; }
-    .recipe-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .recipe-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
     .recipe-options button { min-height: 56px; padding: 12px 8px; border: 1px solid var(--control-edge); border-radius: 6px; background: var(--panel-fill); color: var(--primary); font-weight: 650; font-size: 18px; }
     .recipe-options button[aria-pressed=true] { border-color: var(--action-fill); background: var(--action-fill); color: var(--on-action); }
     .recipe-options button:not([aria-pressed=true]):hover { background: var(--selection-fill); }
@@ -108,6 +108,11 @@
     .finish-text { font-family: var(--headings); font-size: 26px; font-weight: 650; letter-spacing: -0.025em; }
     .finish-sub { font-size: 14px; color: var(--secondary); margin-top: 4px; }
     .resources { font-size: 14px; color: var(--secondary); }
+    .step a { color: inherit; text-decoration-style: dotted; text-underline-offset: 3px; }
+    .recipe-note { margin-bottom: 20px; color: var(--secondary); font-size: 14px; line-height: 1.5; }
+    .resources dl { line-height: 1.5; }
+    .resources dt { font-weight: 650; color: var(--primary); margin-top: 12px; scroll-margin-top: 20px; }
+    .resources dd { margin: 2px 0 12px; }
     .resources summary { cursor: pointer; min-height: 40px; padding: 8px 0; }
     .resources p { margin-top: 8px; line-height: 1.5; }
     .resources a { color: var(--action-fill); text-underline-offset: 3px; }
@@ -153,6 +158,11 @@
       .now-marker { display: none !important; }
       .finish-row { break-inside: avoid; }
       .resources { display: none; }
+      #baking-words { display: block; font-size: 9pt; }
+      #baking-words dl { line-height: 1.3; }
+      #baking-words dt { margin-top: 6px; break-after: avoid; }
+      #baking-words dd { margin: 2px 0 6px; break-inside: avoid; }
+      #baking-words::details-content { content-visibility: visible; }
     }
   </style>
 </head>
@@ -171,6 +181,7 @@
       <div class="recipe-options" role="group" aria-label="Recept">
         <button type="button" id="recipe-michiel" aria-pressed="true">Michiel</button>
         <button type="button" id="recipe-jorn" aria-pressed="false">Jorn</button>
+        <button type="button" id="recipe-house" aria-pressed="false">Yoris</button>
       </div>
       <div class="start-controls">
       <div class="control-group slider-group">
@@ -221,12 +232,16 @@
         <input type="range" id="room-hours" min="2" max="4" value="3" step="0.5">
       </div>
       <div class="jorn-controls" id="jorn-controls" hidden>
+        <div class="control-group slider-group" id="starter-hours-group" hidden>
+          <label for="starter-hours">Starter rijpen <span class="slider-value" id="starter-display">5 uur</span></label>
+          <input type="range" id="starter-hours" min="3" max="8" value="5" step="0.5">
+        </div>
         <div class="control-group slider-group">
-          <label for="autolyse-minutes">Autolyse <span class="slider-value" id="autolyse-display">40 min</span></label>
+          <label for="autolyse-minutes">Bloem en water rusten <span class="slider-value" id="autolyse-display">40 min</span></label>
           <input type="range" id="autolyse-minutes" min="35" max="45" value="40" step="5">
         </div>
         <div class="control-group slider-group">
-          <label for="bulk-hours">Bulkrijs <span class="slider-value" id="bulk-display">3 uur</span></label>
+          <label for="bulk-hours">Eerste rijs <span class="slider-value" id="bulk-display">3 uur</span></label>
           <input type="range" id="bulk-hours" min="3" max="5" value="3" step="0.5">
         </div>
         <div id="jorn-fridge-slot"></div>
@@ -243,7 +258,7 @@
           <span class="input-error" id="preheat-error" hidden>Vul nul of een positief aantal minuten in.</span>
         </div>
         </fieldset>
-        <details class="resources">
+        <details class="resources" id="starter-maintenance">
           <summary>Basisstarter onderhouden</summary>
           <p>Los van de broodtijdlijn: voed eens per week of na veel gebruik, bijvoorbeeld 100 g basisstarter + 100 g bloem + 100 g water (1:1:1). Laat circa 1 uur buiten de koelkast staan en zet vóór verdubbeling terug.</p>
         </details>
@@ -251,9 +266,27 @@
     </div>
 
     <div class="main">
+      <p class="recipe-note" id="house-note" hidden>Voor 1 brood; verdubbel alle hoeveelheden voor 2 broden. Richttijden: kijk naar starter en deeg voordat je verdergaat. Dit proefrecept is gebaseerd op bakliteratuur en is nog niet proefgebakken.</p>
       <div class="timeline" id="timeline" role="list" aria-label="Bakstappen"></div>
       <div id="finish" role="status" aria-live="polite" aria-atomic="true"></div>
-      <details class="resources">
+      <details class="resources" id="baking-words">
+        <summary>Bakwoorden · wat zie en doe je?</summary>
+        <dl>
+          <dt id="word-base" tabindex="-1">Basisstarter</dt><dd>De voorraad bloem, water, gisten en melkzuurbacteriën die je bewaart en blijft voeden. Je neemt er een deel van voor je brood.</dd>
+          <dt id="word-ripe" tabindex="-1">Rijpe starter · broodstarter · levain</dt><dd>Broodstarter is de apart gevoede portie voor dit brood; levain is een andere naam. Hij is rijp als hij na het voeden flink is gerezen, vol belletjes zit en rond zijn hoogste punt is, vóór hij duidelijk inzakt. Dan kan hij het deeg laten rijzen.</dd>
+          <dt id="word-autolyse" tabindex="-1">Autolyse</dt><dd>Alleen bloem en water mengen en laten rusten. De bloem neemt water op en het deeg wordt makkelijker te verwerken. Starter en zout gaan er pas daarna bij.</dd>
+          <dt id="word-bulk" tabindex="-1">Bulkrijs · eerste rijs</dt><dd>De tijd vanaf het toevoegen van de starter tot het vormen. Het hele deeg rijst samen in de bak. Eventueel mengen en vouwen in die tijd tellen dus mee.</dd>
+          <dt id="word-fold" tabindex="-1">Stretch &amp; fold · uitrekken en vouwen</dt><dd>Pak met natte handen een rand van het deeg, rek voorzichtig omhoog en vouw naar het midden. Draai de bak en herhaal rondom: dat is één vouwronde.</dd>
+          <dt id="word-shape" tabindex="-1">Op spanning brengen</dt><dd>Vorm het deeg zo dat de buitenkant glad en licht gespannen wordt, zonder te scheuren. Die buitenkant helpt het brood zijn vorm houden.</dd>
+          <dt id="word-cold" tabindex="-1">Koude narijs · overnight</dt><dd>Het gevormde brood rijst langzaam verder in de koelkast, meestal gedurende de nacht. De kou remt de fermentatie; zij stopt die niet meteen.</dd>
+          <dt id="word-cover" tabindex="-1">Doek of deksel?</dt><dd>Bij de eerste rijs: bak met deksel tegen uitdrogen; luchtdicht hoeft niet. Bij het vormen: doek voor de korte rust. In de koelkast: bebloemde doek ín een mand of kom als steun, plus een deksel, bord of zak erover tegen uitdrogen. Een doek alleen sluit vocht minder goed in.</dd>
+        </dl>
+      </details>
+      <details class="resources" id="house-sources" hidden>
+        <summary>Onderbouwing van het proefrecept</summary>
+        <p>Werkwijze aangepast aan een broodbol: <a href="https://www.theperfectloaf.com/beginners-sourdough-bread/" target="_blank" rel="noopener">The Perfect Loaf</a> en <a href="https://www.kingarthurbaking.com/recipes/naturally-leavened-sourdough-bread-recipe" target="_blank" rel="noopener">King Arthur Baking</a>. Over tijd, temperatuur en deegstructuur: <a href="https://www.mdpi.com/2304-8158/13/13/2132" target="_blank" rel="noopener">Sourdough Bread Quality: Facts and Factors (2024)</a>. Dit is een praktische afleiding, geen wetenschappelijk bewezen winnaar.</p>
+      </details>
+      <details class="resources" id="technique-links">
         <summary>Kneden en vouwen · Wat Schaft de Podcast</summary>
         <p><a href="https://watschaftdepodcast.com/podcast/sauzen/" target="_blank" rel="noopener">De Desem Depressie (podcast 79)</a> · <a href="https://watschaftdepodcast.com/recept/zuurdesem-brood/#h-zuurdesem-brood-shapen" target="_blank" rel="noopener">Vormfilmpjes bij het zuurdesemrecept</a> · <a href="https://watschaftdepodcast.com/podcast/zuurdesem-2-0/" target="_blank" rel="noopener">Zuurdesem 2.0: kneden, rijzen en vormen</a></p>
       </details>
@@ -283,13 +316,21 @@
     const bulkHours = document.getElementById('bulk-hours');
     const shapingMinutes = document.getElementById('shaping-minutes');
     const preheatMinutes = document.getElementById('preheat-minutes');
-    const fridgeValues = { michiel: 12, jorn: 12 };
+    const fridgeValues = { michiel: 12, jorn: 12, house: 12 };
+    const detailedValues = {
+      jorn: { autolyse: 40, bulk: 3, shaping: '', preheat: '' },
+      house: { autolyse: 40, bulk: 5, shaping: '', preheat: 60 }
+    };
+    const starterHours = document.getElementById('starter-hours');
+    function isHouse() { return recipe === 'house'; }
+    function isDetailed() { return isJorn() || isHouse(); }
+    function recipeName() { return document.getElementById(`recipe-${recipe}`).textContent; }
     function isJorn() { return recipe === 'jorn'; }
     function optionalMinutes(input) {
       return input.value !== '' && input.validity.valid && Number.isFinite(Number(input.value)) ? Number(input.value) : null;
     }
     function missingTiming() {
-      return isJorn() && (optionalMinutes(shapingMinutes) === null || optionalMinutes(preheatMinutes) === null);
+      return isDetailed() && (optionalMinutes(shapingMinutes) === null || optionalMinutes(preheatMinutes) === null);
     }
 
     const DAYS_NL = ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'];
@@ -321,7 +362,7 @@
       return `${h}u${m}m`;
     }
 
-    function isFridge() { return isJorn() || riseFridge.checked; }
+    function isFridge() { return isDetailed() || riseFridge.checked; }
 
     function getRiseHours() {
       return isFridge() ? parseFloat(fridgeHours.value) : parseFloat(roomHours.value);
@@ -344,6 +385,7 @@
     }
 
     function calculateSteps() {
+      if (isHouse()) return calculateHouseSteps();
       if (isJorn()) return calculateJornSteps();
       const startTime = getStartTime();
       const starterHours = 12;
@@ -371,7 +413,7 @@
           start: starterStart, end: starterEnd, duration: starterHours,
           desc: 'Meng in een weckpot, laat rijzen op kamertemperatuur.',
           ingredients: ['40g starter', '80g water', '80g patentbloem'],
-          tip: 'In de winter kan het langer duren.'
+          tip: 'Vol belletjes en flink gerezen, rond het hoogste punt? Dan heb je een rijpe starter. In de winter kan het langer duren.'
         },
         {
           number: 2,
@@ -387,7 +429,7 @@
           icon: 'shape',
           title: 'Vormen',
           start: formStart, end: formEnd, duration: formDurationHours,
-          desc: '<strong>5x</strong> stretch & fold. Ronddraaien, in rijsmandje.',
+          desc: '<strong>5x</strong> <a href="#word-fold">uitrekken en vouwen</a>. Ronddraaien, in rijsmandje.',
           tip: 'Te plakkerig? Maak er focaccia van.'
         },
         {
@@ -412,21 +454,25 @@
     }
 
     function calculateJornSteps() {
-      let cursor = getStartTime();
-      let uncertain = false;
       const shape = optionalMinutes(shapingMinutes);
       const preheat = optionalMinutes(preheatMinutes);
       const definitions = [
-        { title: 'Broodstarter voeden', icon: 'starter', minutes: 180, durationLabel: 'circa 3 uur', desc: 'Schep basisstarter in een aparte pot. Meng met bloem en lauwwarm water. Laat bij 25-30 °C rijzen tot visueel verdubbeld.', ingredients: ['60 g basisstarter', '60 g bloem', '60 g water'], tip: 'De basisstarter blijft apart in de koelkast.' },
-        { title: 'Autolyse', icon: 'autolyse', minutes: Number(autolyseMinutes.value), desc: 'Meng alleen bloem en water. Laat 35-45 minuten op kamertemperatuur staan onder een handdoek.', ingredients: ['450 g bloem', '275 ml water'] },
+        { title: 'Broodstarter voeden', icon: 'starter', minutes: 180, durationLabel: 'circa 3 uur', desc: 'Schep basisstarter in een aparte pot. Meng met bloem en lauwwarm water. Laat bij 25-30 °C rijzen tot visueel verdubbeld.', ingredients: ['60 g basisstarter', '60 g bloem', '60 g water'], tip: 'Verdubbeld, vol belletjes en nog niet ingezakt? Dan heb je een rijpe broodstarter. De basisstarter blijft apart in de koelkast.' },
+        { title: 'Bloem en water rusten', icon: 'autolyse', minutes: Number(autolyseMinutes.value), desc: 'Meng alleen bloem en water. Laat 35-45 minuten op kamertemperatuur staan onder een handdoek. Dit heet <a href="#word-autolyse">autolyse</a>.', ingredients: ['450 g bloem', '275 ml water'] },
         { title: 'Kneden', icon: 'knead', minutes: 10, durationLabel: 'circa 10 min', desc: 'Kneed alle broodstarter en het zout door het voordeeg.', ingredients: ['180 g broodstarter', '10 g zout'] },
-        { title: 'Bulkrijs', icon: 'rise', minutes: Number(bulkHours.value) * 60, desc: 'Laat rijzen tot verdubbeld. Bij een lagere temperatuur kan dit 3-5 uur duren.', tip: 'Onbedekt in de oven op 30 °C, met een bakje kokend water ernaast.' },
+        { title: 'Eerste rijs', icon: 'rise', minutes: Number(bulkHours.value) * 60, desc: 'Laat na het kneden rijzen tot verdubbeld. Dit is het vervolg van de <a href="#word-bulk">bulkrijs</a>. Bij een lagere temperatuur kan dit 3-5 uur duren.', tip: 'Onbedekt in de oven op 30 °C, met een bakje kokend water ernaast.' },
         { title: 'Vormen en rusten', icon: 'shape', minutes: 15 + (shape ?? 0), unknown: shape === null, durationLabel: shape === null ? 'Vormtijd onbekend' : null, desc: 'Op een licht bebloemd werkblad 4-5 keer uitrekken, rollen en vouwen. Breng op spanning. Laat daarna 15 minuten op de plank rusten onder een handdoek.', tip: 'Na de rust nog twee keer uitrekken en op spanning brengen. Daarna omgekeerd in een rijsmand met doek: bovenkant naar onder, doek dicht.' },
         { title: 'Koelkast · overnight', icon: 'fridge', minutes: Number(fridgeHours.value) * 60, desc: 'Laat het deeg in het gesloten doek in de rijsmand 12-16 uur in de koelkast rusten.' },
         { title: 'Voorverwarmen', icon: 'preheat', minutes: preheat ?? 0, unknown: preheat === null, durationLabel: preheat === null ? 'Duur onbekend' : null, desc: 'Verwarm de oven én de afsluitbare Dutch oven of broodbol tot 240 °C. Laat het deeg in de koelkast tot oven en pan heet zijn.', tip: null },
         { title: 'Bakken · afgedekt', icon: 'covered', minutes: 30, desc: 'Bak op <strong>240 °C</strong> in de Dutch oven of broodbol, met het deksel erop.' },
         { title: 'Bakken · korst', icon: 'crust', minutes: 15, desc: 'Haal het deksel eraf en verlaag de oven naar <strong>185 °C</strong>.' }
       ];
+      return timedSteps(definitions);
+    }
+
+    function timedSteps(definitions) {
+      let cursor = getStartTime();
+      let uncertain = false;
       return definitions.map((step, index) => {
         const start = cursor;
         const startUncertain = uncertain;
@@ -434,6 +480,22 @@
         cursor = new Date(start.getTime() + step.minutes * 60000);
         return { ...step, number: index + 1, start, end: cursor, duration: step.minutes / 60, startUncertain, endUncertain: uncertain };
       });
+    }
+
+    function calculateHouseSteps() {
+      const shape = optionalMinutes(shapingMinutes);
+      const preheat = optionalMinutes(preheatMinutes);
+      return timedSteps([
+        { title: 'Starter laten rijpen', icon: 'starter', minutes: Number(starterHours.value) * 60, durationLabel: `circa ${starterHours.value.replace('.', ',')} uur`, desc: 'Gebruik een <a href="#word-base">basisstarter</a> met evenveel bloem als water en voed deze portie apart. Laat bij circa 23-25 °C rijzen. Gebruik 100 g; de extra 25 g geeft ruimte voor wat in de pot achterblijft.', ingredients: ['25 g basisstarter', '50 g bloem', '50 g water'], tip: 'Ongeveer verdubbeld, vol belletjes en rond zijn hoogste punt, vóór inzakken? Dan heb je een rijpe starter. Leg het deksel los op de pot.' },
+        { title: 'Bloem en water rusten', icon: 'autolyse', minutes: Number(autolyseMinutes.value), desc: 'Meng alleen bloem en water en dek af met een doek of deksel. Deze rust heet <a href="#word-autolyse">autolyse</a>. Voeg de starter pas toe als hij rijp is.', ingredients: ['450 g sterke tarwebloem', '300 g water'] },
+        { title: 'Mengen, vouwen en rijzen', icon: 'rise', minutes: Number(bulkHours.value) * 60, durationLabel: `circa ${bulkHours.value.replace('.', ',')} uur totaal`, desc: 'Meng de <a href="#word-ripe">rijpe starter</a> en het zout goed door het deeg. Zet in de bak met deksel, met ruimte om te groeien; luchtdicht hoeft niet. Markeer het beginniveau. Doe na 30, 60 en 90 minuten een <a href="#word-fold">vouwronde</a> en dek tussendoor weer af.', ingredients: ['100 g rijpe starter', '10 g zout'], tip: 'Dit is de eerste rijs (bulkrijs), inclusief mengen en vouwen. Reken grofweg 4-6 uur bij 23-25 °C. Kijk vanaf 3 uur: luchtbelletjes, een luchtiger deeg en circa 30-50% meer volume. Bij warm deeg of een lange koelkastnacht begin je aan de onderkant van dat bereik; wacht niet standaard op verdubbeling.' },
+        { title: 'Vormen en rusten', icon: 'shape', minutes: 20 + (shape ?? 0), unknown: shape === null, durationLabel: shape === null ? '20 min rust + vormtijd onbekend' : null, desc: 'Maak een losse bol op een licht bebloemd werkblad. Laat 20 minuten rusten onder een doek. Vorm daarna opnieuw en <a href="#word-shape">breng op spanning</a>. Leg met de gladde bovenkant naar onder in een mand of kom met een goed bebloemde doek.', tip: 'Twee broden? Laat samen rijzen in een ruime bak en verdeel vóór het vormen. Geef ieder brood een eigen mand of kom; een tweede luchtdichte bak is niet nodig.' },
+        { title: 'Nacht in de koelkast', icon: 'fridge', minutes: Number(fridgeHours.value) * 60, desc: 'Dek de mand of kom ook bovenop af met een deksel, bord of zak tegen uitdrogen. De bebloemde doek blijft binnenin als steun; alleen die doek is minder betrouwbaar tegen uitdrogen. Zet bij circa 4 °C weg voor de <a href="#word-cold">koude narijs</a>.', tip: 'Begin met 12-14 uur. In een warmere koelkast rijst het deeg sneller door. Een thermometer helpt bij het kiezen van de tijd.' },
+        { title: 'Oven en broodbol heet', icon: 'preheat', minutes: preheat ?? 0, unknown: preheat === null, durationLabel: preheat === null ? 'Duur onbekend' : null, desc: 'Verwarm oven en broodbol tot <strong>230 °C</strong>; reken circa 45-60 minuten. Doe dit alleen als jouw broodbol leeg mag worden voorverwarmd: volg de voorschriften van de fabrikant. Het deeg blijft ondertussen in de koelkast.', tip: 'Dit schema veronderstelt een voorverwarmde broodbol. Bij een model dat koud moet starten hoort een ander bakschema.' },
+        { title: 'Bakken · deksel erop', icon: 'covered', minutes: 20, desc: 'Keer het koude deeg op bakpapier, snijd de bovenkant in en zet voorzichtig in de hete broodbol. Bak <strong>20 minuten op 230 °C</strong> met deksel. De bol houdt de stoom uit het deeg vast; een extra waterbak is niet nodig.', tip: 'Bak je twee broden na elkaar? Laat het tweede afgedekt in de koelkast tot het aan de beurt is.' },
+        { title: 'Bakken · korst kleuren', icon: 'crust', minutes: 30, durationLabel: 'circa 25-30 min', desc: 'Haal het deksel eraf. Bak verder op <strong>230 °C</strong> tot de korst goed bruin is; controleer vanaf 25 minuten.', tip: 'Voor het tweede brood: verwarm de lege broodbol opnieuw circa 15 minuten op 230 °C en herhaal beide bakstappen. Die extra bakronde staat niet in de richttijd voor één brood.' },
+        { title: 'Afkoelen en aansnijden', icon: 'crust', minutes: 120, durationLabel: 'minstens 2 uur', desc: 'Haal het brood uit de bol en laat onafgedekt op een rooster afkoelen, minstens 2 uur vóór je snijdt.' }
+      ]);
     }
 
     function dayBrightness(date) {
@@ -642,18 +704,22 @@
         }
       }
 
-      finishTextEl.textContent = `${missingTiming() ? 'Op z’n vroegst' : 'Vers brood om'} ${formatTime(finishTime)}`;
-      finishSubEl.textContent = `${formatDate(finishTime)}: ${missingTiming() ? `nog zonder ${[optionalMinutes(shapingMinutes) === null ? 'vormtijd' : '', optionalMinutes(preheatMinutes) === null ? 'voorverwarmen' : ''].filter(Boolean).join(' en ')}.` : 'even laten afkoelen!'}`;
+      finishTextEl.textContent = `${missingTiming() ? 'Op z’n vroegst' : isHouse() ? 'Aansnijden rond' : 'Vers brood om'} ${formatTime(finishTime)}`;
+      finishSubEl.textContent = `${formatDate(finishTime)}: ${missingTiming() ? `nog zonder ${[optionalMinutes(shapingMinutes) === null ? 'vormtijd' : '', optionalMinutes(preheatMinutes) === null ? 'voorverwarmen' : ''].filter(Boolean).join(' en ')}.` : isHouse() ? 'richttijd voor één brood, inclusief afkoelen.' : 'even laten afkoelen!'}`;
 
       const startTime = getStartTime();
-      printMeta.textContent = `${isJorn() ? 'Jorn' : 'Michiel'} · Start: ${formatTime(startTime)} ${formatDate(startTime)} · ${isFridge() ? 'Koelkastrijs' : 'Kamertemperatuur'} ${getRiseHours()}u`;
+      printMeta.textContent = `${recipeName()} · Start: ${formatTime(startTime)} ${formatDate(startTime)} · ${isFridge() ? 'Koelkastrijs' : 'Kamertemperatuur'} ${getRiseHours()}u`;
     }
 
     function updateSliderVisibility() {
-      if (isJorn()) document.getElementById('jorn-fridge-slot').appendChild(fridgeGroup);
+      if (isDetailed()) document.getElementById('jorn-fridge-slot').appendChild(fridgeGroup);
       else roomGroup.before(fridgeGroup);
-      document.getElementById('rise-method-group').hidden = isJorn();
-      jornControls.hidden = !isJorn();
+      document.getElementById('rise-method-group').hidden = isDetailed();
+      jornControls.hidden = !isDetailed();
+      document.getElementById('starter-hours-group').hidden = !isHouse();
+      document.getElementById('house-note').hidden = !isHouse();
+      document.getElementById('house-sources').hidden = !isHouse();
+      document.getElementById('starter-maintenance').hidden = isHouse();
       fridgeGroup.style.display = isFridge() ? 'block' : 'none';
       roomGroup.style.display = isFridge() ? 'none' : 'block';
     }
@@ -685,18 +751,35 @@
 
     function selectRecipe(next) {
       fridgeValues[recipe] = Number(fridgeHours.value);
+      if (isDetailed()) detailedValues[recipe] = { autolyse: autolyseMinutes.value, bulk: bulkHours.value, shaping: shapingMinutes.value, preheat: preheatMinutes.value };
       recipe = next;
-      fridgeHours.min = isJorn() ? 12 : 8;
-      fridgeHours.max = isJorn() ? 16 : 24;
+      if (isDetailed()) {
+        autolyseMinutes.min = isHouse() ? 30 : 35;
+        bulkHours.min = isHouse() ? 4 : 3;
+        bulkHours.max = isHouse() ? 6 : 5;
+        const values = detailedValues[recipe];
+        autolyseMinutes.value = values.autolyse;
+        bulkHours.value = values.bulk;
+        shapingMinutes.value = values.shaping;
+        preheatMinutes.value = values.preheat;
+        updateTimingControls();
+      }
+      fridgeHours.min = isDetailed() ? 12 : 8;
+      fridgeHours.max = isHouse() ? 14 : isJorn() ? 16 : 24;
       fridgeHours.value = fridgeValues[recipe];
       fridgeDisplay.textContent = `${fridgeHours.value} uur`;
-      for (const name of ['michiel', 'jorn']) document.getElementById(`recipe-${name}`).setAttribute('aria-pressed', String(recipe === name));
+      for (const name of ['michiel', 'jorn', 'house']) document.getElementById(`recipe-${name}`).setAttribute('aria-pressed', String(recipe === name));
       updateSliderVisibility();
       render();
     }
     document.getElementById('recipe-michiel').addEventListener('click', () => selectRecipe('michiel'));
     document.getElementById('recipe-jorn').addEventListener('click', () => selectRecipe('jorn'));
-    for (const input of [autolyseMinutes, bulkHours, shapingMinutes, preheatMinutes]) input.addEventListener('input', () => {
+    document.getElementById('recipe-house').addEventListener('click', () => selectRecipe('house'));
+    timeline.addEventListener('click', event => {
+      if (event.target.closest('a[href^="#word-"]')) document.getElementById('baking-words').open = true;
+    });
+    function updateTimingControls() {
+      document.getElementById('starter-display').textContent = `${starterHours.value.replace('.', ',')} uur`;
       document.getElementById('autolyse-display').textContent = `${autolyseMinutes.value} min`;
       document.getElementById('bulk-display').textContent = `${Number(bulkHours.value).toLocaleString('nl-NL')} uur`;
       for (const [input, id] of [[shapingMinutes, 'shaping-error'], [preheatMinutes, 'preheat-error']]) {
@@ -704,6 +787,9 @@
         input.setAttribute('aria-invalid', String(invalid));
         document.getElementById(id).hidden = !invalid;
       }
+    }
+    for (const input of [starterHours, autolyseMinutes, bulkHours, shapingMinutes, preheatMinutes]) input.addEventListener('input', () => {
+      updateTimingControls();
       render();
     });
     createStepDOM(calculateSteps().length);
