@@ -82,8 +82,34 @@ test('Recipe selection preserves amounts and propagates timing', async () => {
     const initialStart = (await steps())[0].start;
     await set('start-time', 48);
     assert.equal((await steps())[0].start - initialStart, 3 * 3600000);
-    await page.getByRole('button', { name: /Nu starten/ }).click();
+    await page.getByRole('button', { name: 'Starttijd op nu zetten' }).click();
     assert.equal((await steps())[0].start, initialStart);
+    const contrast = (foreground, background) => {
+      const luminance = color => color.match(/[\d.]+/g).slice(0, 3).map(Number).map(n => n / 255).map(n => n <= 0.04045 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4).reduce((sum, n, i) => sum + n * [0.2126, 0.7152, 0.0722][i], 0);
+      const a = luminance(foreground), b = luminance(background);
+      return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    };
+    for (const scheme of ['light', 'dark']) {
+      await page.emulateMedia({ colorScheme: scheme });
+      await page.getByRole('button', { name: 'Jorn', exact: true }).click();
+      const pairs = await page.evaluate(() => {
+        const pairs = [];
+        for (let quarter = 0; quarter < 96; quarter++) {
+          const date = new Date(2026, 11, 11, Math.floor(quarter / 4), (quarter % 4) * 15);
+          const colors = stepColors(date);
+          for (const role of ['text', 'subtle', 'crust', 'duration']) pairs.push({ label: `${quarter}: ${role}`, foreground: colors[role], background: colors.bg });
+        }
+        for (const selector of ['.step-title', '.step-desc', '.step-duration', '.step-start-time', '.ingredient']) {
+          for (const node of document.querySelectorAll(selector)) pairs.push({ label: selector, foreground: getComputedStyle(node).color, background: getComputedStyle(node.closest('.step')).backgroundColor });
+        }
+        return pairs;
+      });
+      for (const pair of pairs) assert.ok(contrast(pair.foreground, pair.background) >= 4.5, `${scheme} ${pair.label}: contrast ${contrast(pair.foreground, pair.background)}`);
+      await page.getByRole('button', { name: 'Jorn', exact: true }).focus();
+      await page.keyboard.press('Space');
+      assert.equal(await page.locator('#recipe-jorn').getAttribute('aria-pressed'), 'true');
+      assert.equal(await page.locator('#finish').getAttribute('aria-live'), 'polite');
+    }
     assert.deepEqual(errors, []);
     console.log('Passed: recipe amounts, timing propagation, unknown durations, mode isolation, print, shared links, responsive layouts.');
   } finally { await browser.close(); }
