@@ -61,6 +61,8 @@ test('Recipe selection preserves amounts and propagates timing', async () => {
     await set('preheat-minutes', -5);
     assert.equal((await steps())[6].endUncertain, true);
     assert.equal(await page.locator('#preheat-error').isVisible(), true);
+    assert.match(await page.locator('#finish').innerText(), /nog zonder voorverwarmen/);
+    assert.doesNotMatch(await page.locator('#finish').innerText(), /nog zonder vormtijd/);
     await set('preheat-minutes', 30);
     await page.getByRole('button', { name: 'Michiel', exact: true }).click();
     assert.equal((await steps())[3].duration, 4);
@@ -82,7 +84,6 @@ test('Recipe selection preserves amounts and propagates timing', async () => {
       await page.setViewportSize({ width, height: 1000 });
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, `No horizontal overflow at ${width}px`);
     }
-    await page.locator('#technique-links summary').click();
     assert.equal(await page.getByRole('link', { name: 'Vormfilmpjes bij het zuurdesemrecept' }).isVisible(), true);
     await page.getByRole('button', { name: 'Michiel', exact: true }).click();
     assert.equal(await page.getByRole('link', { name: 'Vormfilmpjes bij het zuurdesemrecept' }).isVisible(), true);
@@ -92,49 +93,83 @@ test('Recipe selection preserves amounts and propagates timing', async () => {
     await page.getByRole('button', { name: 'Starttijd op nu zetten' }).click();
     assert.equal((await steps())[0].start, initialStart);
     await page.locator('#recipe-house').click();
-    assert.equal(await page.locator('#recipe-house').getAttribute('aria-pressed'), 'true');
     let house = await steps();
-    assert.deepEqual(house.map(s => s.duration), [5, 40 / 60, 5, 20 / 60, 12, 1, 20 / 60, 0.5, 2]);
+    assert.deepEqual(house.map(s => s.duration), [5, 40 / 60, 10, 20 / 60, 12, 50 / 60, 2]);
     assert.deepEqual(house[0].ingredients, ['25 g basisstarter', '50 g bloem', '50 g water']);
     assert.deepEqual(house[1].ingredients, ['450 g sterke tarwebloem', '300 g water']);
     assert.deepEqual(house[2].ingredients, ['100 g rijpe starter', '10 g zout']);
     assert.equal(house[3].endUncertain, true);
-    assert.equal(house[8].endUncertain, true);
-    assert.match(await page.locator('.step').nth(0).innerText(), /Dan heb je een rijpe starter/);
-    assert.match(await page.locator('.step').nth(2).innerText(), /30, 60 en 90 minuten/);
-    assert.match(await page.locator('.step').nth(2).innerText(), /bak met deksel/);
-    assert.match(await page.locator('.step').nth(4).innerText(), /deksel, bord of zak/);
-    assert.match(await page.locator('.step').nth(6).innerText(), /tweede afgedekt in de koelkast/);
-    assert.match(await page.locator('.step').nth(7).innerText(), /extra bakronde staat niet/);
-    await page.locator('.step a[href="#word-ripe"]').click();
-    assert.equal(await page.locator('#baking-words').getAttribute('open'), '');
+    assert.equal(await page.locator('input[type=range]:visible').count(), 1, 'Only the start time remains a slider');
+    assert.equal(await page.locator('input[type=number]:visible').count(), 0);
+    assert.equal(await page.locator('.gantt-screen .gantt-row').count(), 7);
+    assert.equal(await page.locator('.step:visible').count(), 1);
+    await page.locator('.gantt-screen .gantt-row').first().click();
+    assert.match(await page.locator('.step:visible').innerText(), /Dan heb je een rijpe starter/);
+    assert.equal(await page.locator('.timing-window').first().locator('.window-band').count(), 0, 'Unknown starter window is not invented');
+    assert.equal(await page.locator('.step:visible .timing-advice').isVisible(), true);
+    assert.match(await page.locator('.step:visible .timing-advice').innerText(), /Voed opnieuw/);
+    for (const [temperature, duration, rise] of [['18', 15, 100], ['21', 10, 75], ['24', 6, 50], ['27', 4.25, 30]]) {
+      await page.locator('#dough-temperature').selectOption(temperature);
+      assert.equal((await steps())[2].duration, duration);
+      await page.locator('.gantt-screen .gantt-row').nth(2).click();
+      assert.match(await page.locator('.step:visible .readiness').innerText(), new RegExp(`${rise}%`));
+    }
+    await page.locator('#dough-temperature').selectOption('21');
+    await page.locator('.gantt-screen .gantt-row').nth(4).click();
+    assert.match(await page.locator('.step:visible').innerText(), /deksel, bord of zak/);
+    assert.match(await page.locator('.step:visible').innerText(), /Voorverwarmen loopt.*naast.*niet als extra uur/);
+    await page.locator('.gantt-screen .gantt-row').first().focus();
+    await page.clock.setFixedTime(new Date('2026-12-11T08:01:00Z'));
+    await page.evaluate(() => render());
+    assert.equal(await page.locator('.gantt-screen .gantt-row').first().evaluate(el => el === document.activeElement), true, 'Minute updates retain keyboard focus');
+    const referenceBounds = await page.locator('.gantt-screen .gantt-reference').evaluateAll(nodes => nodes.map(node => parseFloat(node.style.left) + parseFloat(node.style.width)));
+    assert.equal(referenceBounds.every(end => end <= 100.01), true, 'Reference windows are not clipped');
+    await page.clock.setFixedTime(new Date('2026-12-11T08:00:00Z'));
+    await page.evaluate(() => render());
+    await page.locator('.gantt-screen .gantt-row').nth(2).click();
+    await page.locator('.step:visible a[href="#word-ripe"]').click();
     assert.equal(await page.locator('#word-ripe').isVisible(), true);
-    assert.match(await page.locator('#word-ripe + dd').innerText(), /vóór hij duidelijk inzakt/);
-    await set('shaping-minutes', 10);
-    const houseFinish = await finish();
-    assert.match(await page.locator('#finish').innerText(), /Aansnijden rond/);
-    await set('bulk-hours', 6);
-    await set('starter-hours', 6);
-    await set('fridge-hours', 14);
-    assert.equal((await finish()) - houseFinish, 4 * 3600000);
+    const output = (await steps())[5].end;
+    assert.match(await page.locator('#finish').innerText(), /Uit de oven ≥/);
+    const outputLabel = await page.evaluate(time => formatTime(new Date(time)), output);
+    assert.match(await page.locator('#finish').innerText(), new RegExp(outputLabel));
+    assert.match(await page.locator('.gantt-screen .gantt-output-time').innerText(), new RegExp(outputLabel));
+    assert.equal(await page.locator('.gantt-screen .gantt-row').nth(5).locator('.gantt-bar').count(), 2, 'One baking row has covered and open segments');
+    await set('start-time', 92);
+    assert.equal(new Date((await steps())[0].start).getUTCHours(), 22, '23:00 local start stays available');
+    await page.getByRole('button', { name: 'Starttijd op nu zetten' }).click();
     await page.locator('#recipe-jorn').click();
     assert.equal(await page.locator('#bulk-hours').inputValue(), '3');
     assert.equal(await page.locator('#shaping-minutes').inputValue(), '');
     assert.equal(await page.locator('#preheat-minutes').inputValue(), '');
-    await page.locator('#recipe-house').click();
-    assert.equal(await page.locator('#bulk-hours').inputValue(), '6');
-    assert.equal(await page.locator('#shaping-minutes').inputValue(), '10');
-    assert.equal(await page.locator('#preheat-minutes').inputValue(), '60');
-    await page.locator('#baking-words').evaluate(el => { el.open = false; });
-    await page.emulateMedia({ media: 'print' });
-    assert.equal(await page.locator('#baking-words dd').first().isVisible(), true);
-    assert.match(await page.locator('#print-meta').innerText(), new RegExp(await page.locator('#recipe-house').innerText()));
-    assert.equal(await page.locator('.step').last().isVisible(), true);
-    await page.emulateMedia({ media: 'screen' });
+    for (const mode of ['jorn', 'house']) {
+      await page.locator(`#recipe-${mode}`).click();
+      await page.emulateMedia({ media: 'print' });
+      assert.equal(await page.locator('button:visible').count(), 0);
+      assert.equal(await page.locator('input:visible').count(), 0);
+      assert.equal(await page.locator('select:visible').count(), 0);
+      assert.equal(await page.locator('.step:visible').count(), mode === 'house' ? 7 : 9);
+      assert.equal(await page.locator('#baking-words dd').first().isVisible(), true);
+      await page.emulateMedia({ media: 'screen' });
+    }
     for (const width of [390, 768, 1024, 1920]) {
       await page.setViewportSize({ width, height: 1000 });
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, `Third recipe fits ${width}px`);
+      assert.equal(await page.locator('.gantt-screen .gantt-output-time').evaluate(el => { const a = el.getBoundingClientRect(), b = el.parentElement.getBoundingClientRect(); return a.left >= b.left && a.right <= b.right; }), true, `Oven time fits ${width}px axis`);
     }
+    await page.setViewportSize({ width: 390, height: 1000 });
+    const dateBoundaries = await page.evaluate(() => {
+      useNow = false;
+      for (let quarter = 0; quarter < 96; quarter++) {
+        startTimeInput.value = quarter; render();
+        const box = document.getElementById('gantt').getBoundingClientRect();
+        const text = [...document.querySelectorAll('.gantt-screen .gantt-day')].map(el => { const range = document.createRange(); range.selectNodeContents(el); return range.getBoundingClientRect(); });
+        if (text.some(rect => rect.left < box.left - 1 || rect.right > box.right + 1)) return false;
+        if (text.some((rect, i) => i && rect.left < text[i - 1].right)) return false;
+      }
+      useNow = true; render(); return true;
+    });
+    assert.equal(dateBoundaries, true, 'Day headings fit across every start-time position');
     const contrast = (foreground, background) => {
       const luminance = color => color.match(/[\d.]+/g).slice(0, 3).map(Number).map(n => n / 255).map(n => n <= 0.04045 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4).reduce((sum, n, i) => sum + n * [0.2126, 0.7152, 0.0722][i], 0);
       const a = luminance(foreground), b = luminance(background);
