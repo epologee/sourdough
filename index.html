@@ -14,650 +14,143 @@
   <meta name="twitter:title" content="Zuurdesem Tijdlijn">
   <meta name="twitter:description" content="Start nu en zie wanneer elke stap klaar is. Van starter voeden tot vers brood uit de oven.">
   <meta name="twitter:image" content="https://epologee.github.io/sourdough/og-image.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;1,8..60,300;1,8..60,400&display=swap" rel="stylesheet">
   <style>
     :root {
-      --cream: #F5EDE0;
-      --warm-white: #FAF6F0;
-      --crust: #8B5E34;
-      --crust-dark: #5C3D1E;
-      --crumb: #D4A96A;
-      --flour: #EDE4D3;
-      --yeast: #C8956C;
-      --charcoal: #2C2416;
-      --text: #3D2E1C;
-      --text-light: #7A6652;
-      --accent: #B8432F;
-      --accent-glow: rgba(184, 67, 47, 0.15);
+      color-scheme: light;
+      --base-fill: #f7f3ec;
+      --panel-fill: #f3eadc;
+      --input-fill: #fffaf3;
+      --primary: #3b2b1f;
+      --secondary: #6e563f;
+      --separator: #d9c9b3;
+      --control-edge: #9a7a5a;
+      --step-edge: #9a7a5a;
+      --action-fill: #795139;
+      --on-action: #fffaf3;
+      --selection-fill: #ead4b5;
+      --error: #aa3122;
+      --focus: #88582f;
+      --headings: Charter, 'Bitstream Charter', Georgia, serif;
+      --numbers: ui-monospace, 'SFMono-Regular', Consolas, monospace;
     }
-
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-
-    body {
-      font-family: 'Source Serif 4', Georgia, serif;
-      background: var(--cream);
-      color: var(--text);
-      height: 100vh;
-      overflow: hidden;
-    }
-
-    body::before {
-      content: '';
-      position: fixed;
-      inset: 0;
-      background:
-        radial-gradient(ellipse at 20% 0%, rgba(212, 169, 106, 0.15) 0%, transparent 60%),
-        radial-gradient(ellipse at 80% 100%, rgba(139, 94, 52, 0.08) 0%, transparent 50%);
-      pointer-events: none;
-    }
-
-    .layout {
-      display: grid;
-      grid-template-columns: 280px 1fr;
-      grid-template-rows: 1fr;
-      height: 100vh;
-      gap: 0;
-    }
-
-    .sidebar {
-      background: var(--warm-white);
-      border-right: 1px solid var(--flour);
-      padding: 1.8rem 1.5rem;
-      display: flex;
-      flex-direction: column;
-      gap: 1.2rem;
-      overflow-y: auto;
-    }
-
-    .sidebar header {
-      text-align: left;
-    }
-
-    h1 {
-      font-family: 'Playfair Display', Georgia, serif;
-      font-size: 1.7rem;
-      font-weight: 400;
-      color: var(--crust-dark);
-      letter-spacing: -0.02em;
-      line-height: 1.15;
-    }
-
-    h1 em {
-      font-style: italic;
-      color: var(--crust);
-    }
-
-    .subtitle {
-      font-size: 0.82rem;
-      color: var(--text-light);
-      font-weight: 300;
-      margin-top: 0.25rem;
-    }
-
-    .control-group {
-      display: flex;
-      flex-direction: column;
-      gap: 0.35rem;
-    }
-
-    label {
-      font-size: 0.72rem;
-      font-weight: 600;
-      color: var(--text-light);
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-    }
-
-    .now-btn {
-      font-family: 'Source Serif 4', Georgia, serif;
-      font-size: 1rem;
-      color: var(--warm-white);
-      background: var(--crust);
-      border: none;
-      border-radius: 8px;
-      padding: 0.5rem 1rem;
-      cursor: pointer;
-      transition: background 0.2s;
-      width: 100%;
-      text-align: center;
-    }
-
-    .now-btn:hover { background: var(--crust-dark); }
-
-    .now-btn .time-preview {
-      font-family: 'Playfair Display', Georgia, serif;
-      font-weight: 700;
-      font-size: 1.1rem;
-    }
-
-
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     [hidden] { display: none !important; }
-    .recipe-options { display: flex; gap: 0.6rem; }
-    .recipe-options button { flex: 1; min-height: 56px; border: 2px solid var(--flour); border-radius: 10px; background: var(--cream); color: var(--crust-dark); font: 600 1.15rem 'Source Serif 4', Georgia, serif; cursor: pointer; }
-    .recipe-options button[aria-pressed="true"] { background: var(--crust); border-color: var(--crust); color: var(--warm-white); }
-    button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-    .rise-option input:focus-visible + label { outline: 3px solid var(--accent); outline-offset: 3px; }
-    .jorn-controls { display: flex; flex-direction: column; gap: 1.2rem; }
-    .jorn-controls input[type="number"] { width: 100%; padding: 0.5rem; border: 1px solid var(--crumb); border-radius: 6px; background: var(--warm-white); color: var(--text); font: inherit; }
-    input:invalid { border: 2px solid var(--accent) !important; }
-    .input-error { color: var(--accent); font-size: 0.8rem; }
-    .timing-note, .resources { font-size: 0.85rem; line-height: 1.5; color: var(--text-light); }
-    .resources { margin-top: 1.2rem; }
-    .resources a { color: var(--crust-dark); }
-    .resources summary { cursor: pointer; }
-    .resources p { margin-top: 0.5rem; }
-    .timeline.jorn { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    @media (max-width: 1200px) and (min-width: 901px) { .timeline.jorn { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    @media (max-width: 900px) { .timeline.jorn { grid-template-columns: 1fr; } }
-
-    .rise-options {
-      display: flex;
-      gap: 0.5rem;
-    }
-
-    .rise-option {
-      flex: 1;
-      position: relative;
-    }
-
-    .rise-option input[type="radio"] {
-      position: absolute;
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    .rise-option label {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 0.15rem;
-      padding: 0.5rem 0.4rem;
-      background: var(--cream);
-      border: 2px solid var(--flour);
-      border-radius: 10px;
-      cursor: pointer;
-      transition: all 0.2s;
-      text-transform: none;
-      letter-spacing: normal;
-      text-align: center;
-    }
-
-    .rise-option input:checked + label {
-      border-color: var(--crust);
-      background: linear-gradient(135deg, var(--warm-white), var(--flour));
-      box-shadow: 0 2px 6px rgba(139, 94, 52, 0.1);
-    }
-
-    .rise-option label:hover { border-color: var(--crumb); }
-
-    .rise-icon { font-size: 1.2rem; line-height: 1; }
-    .rise-label { font-size: 0.8rem; font-weight: 600; color: var(--crust-dark); }
-    .rise-detail { font-size: 0.68rem; color: var(--text-light); font-weight: 300; }
-
-    .slider-group label {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-    }
-
-    .slider-value {
-      font-family: 'Playfair Display', Georgia, serif;
-      font-size: 0.95rem;
-      color: var(--crust-dark);
-      font-weight: 700;
-      text-transform: none;
-      letter-spacing: normal;
-    }
-
-    input[type="range"] {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 100%;
-      height: 5px;
-      background: linear-gradient(to right, var(--crumb), var(--crust));
-      border-radius: 3px;
-      outline: none;
-      margin-top: 0.3rem;
-    }
-
-    input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 18px;
-      height: 18px;
-      background: var(--warm-white);
-      border: 3px solid var(--crust);
-      border-radius: 50%;
-      cursor: grab;
-      box-shadow: 0 1px 4px rgba(60, 46, 28, 0.2);
-    }
-
-    input[type="range"]::-webkit-slider-thumb:active { cursor: grabbing; }
-
-    .main {
-      padding: 1.8rem 2.5rem;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .timeline {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 1rem;
-      flex: 1;
-      align-content: start;
-    }
-
-    .step {
-      background: var(--warm-white);
-      border: 1px solid var(--flour);
-      border-radius: 14px;
-      padding: 1.1rem 1rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.3rem;
-      opacity: 0;
-      transform: translateY(10px);
-      animation: fadeIn 0.4s ease forwards;
-      transition: background 0.3s, border-color 0.3s, box-shadow 0.3s, color 0.3s;
-      position: relative;
-    }
-
-    .step * { transition: color 0.3s, background 0.3s, border-color 0.3s; }
-
-    @keyframes fadeIn {
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .step.active {
-      border-color: var(--accent);
-      box-shadow: 0 2px 12px var(--accent-glow);
-    }
-
-    .step.past { opacity: 0.55; }
-    .step.past .step-card { opacity: 1; }
-
-    .step-number {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background: var(--cream);
-      border: 2px solid var(--crumb);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.7rem;
-      font-weight: 700;
-      color: var(--crust);
-      flex-shrink: 0;
-    }
-
-    .step.active .step-number {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: white;
-    }
-
-    .step.past .step-number {
-      background: var(--crust);
-      border-color: var(--crust);
-      color: white;
-    }
-
-    .step-header {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    .step-title {
-      font-family: 'Playfair Display', Georgia, serif;
-      font-size: 0.95rem;
-      font-weight: 400;
-      color: var(--crust);
-    }
-
-    .now-marker {
-      font-size: 0.62rem;
-      font-weight: 700;
-      color: var(--accent);
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-    }
-
-    .step-times {
-      display: flex;
-      align-items: baseline;
-      gap: 0.5rem;
-      flex-wrap: wrap;
-    }
-
-    .step-start-time {
-      font-family: 'Playfair Display', Georgia, serif;
-      font-size: 1.6rem;
-      font-weight: 700;
-      color: var(--crust-dark);
-      line-height: 1;
-    }
-
-    .step-date {
-      font-size: 0.72rem;
-      color: var(--text-light);
-      font-weight: 300;
-    }
-
-    .step-arrow {
-      font-size: 0.75rem;
-      color: var(--crumb);
-    }
-
-    .step-end {
-      font-size: 0.85rem;
-      color: var(--text-light);
-      font-weight: 400;
-    }
-
-    .step-duration {
-      display: inline-block;
-      font-size: 0.68rem;
-      font-weight: 600;
-      color: var(--yeast);
-      background: rgba(200, 149, 108, 0.12);
-      padding: 0.1rem 0.5rem;
-      border-radius: 20px;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      align-self: flex-start;
-    }
-
-    .step-desc {
-      font-size: 0.78rem;
-      color: var(--text-light);
-      line-height: 1.45;
-      font-weight: 300;
-    }
-
-    .step-desc strong {
-      color: var(--text);
-      font-weight: 600;
-    }
-
-    .step-ingredients {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.25rem;
-      margin-top: 0.15rem;
-    }
-
-    .ingredient {
-      font-size: 0.68rem;
-      background: var(--cream);
-      border: 1px solid var(--flour);
-      padding: 0.1rem 0.4rem;
-      border-radius: 5px;
-      color: var(--crust);
-    }
-
-    .tip {
-      padding: 0.4rem 0.6rem;
-      background: rgba(200, 149, 108, 0.08);
-      border-left: 2px solid var(--crumb);
-      border-radius: 0 6px 6px 0;
-      font-size: 0.72rem;
-      color: var(--text-light);
-      font-style: italic;
-      line-height: 1.4;
-    }
-
-    .finish-row {
-      margin-top: 1.2rem;
-      padding: 1rem 1.5rem;
-      background: linear-gradient(135deg, var(--crust-dark), var(--crust));
-      border-radius: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 1rem;
-      color: var(--cream);
-      opacity: 0;
-      animation: fadeIn 0.4s ease forwards;
-      animation-delay: 0.3s;
-      position: relative;
-    }
-
-    .finish-row::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      border-radius: 14px;
-      background: radial-gradient(ellipse at 30% 20%, rgba(255,255,255,0.08) 0%, transparent 50%);
-      pointer-events: none;
-    }
-
-    .finish-icon { font-size: 1.8rem; }
-
-    .finish-text {
-      font-family: 'Playfair Display', Georgia, serif;
-      font-size: 1.2rem;
-      font-weight: 400;
-    }
-
-    .finish-sub {
-      font-size: 0.8rem;
-      opacity: 0.7;
-      font-weight: 300;
-    }
-
-    .connector {
-      position: absolute;
-      right: -1rem;
-      top: 50%;
-      width: 1rem;
-      height: 2px;
-      background: var(--crumb);
-    }
-
-    .step:last-child .connector { display: none; }
-
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 15px; line-height: 1.45; color: var(--primary); background: var(--base-fill); }
+    button, input { font: inherit; }
+    button, summary, input[type=range], .rise-option label { -webkit-tap-highlight-color: transparent; }
+    button:focus-visible, input:focus-visible, summary:focus-visible, a:focus-visible, .rise-option input:focus-visible + label { outline: 3px solid var(--focus); outline-offset: 4px; }
+    button { cursor: pointer; }
+    .layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); height: 100dvh; }
+    .sidebar { display: flex; flex-direction: column; gap: 24px; padding: 32px 24px; overflow-y: auto; background: var(--panel-fill); border-right: 1px solid var(--separator); }
+    .sidebar header { display: flex; align-items: center; gap: 12px; min-height: 64px; }
+    .sidebar header h1 { flex: 1; min-width: 0; }
+    .brand-image { flex: 0 0 80px; height: 64px; overflow: hidden; }
+    .brand-image img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 55% 70%; transform: scale(1.8); transform-origin: 55% 70%; }
+    h1 { font-family: var(--headings); font-size: 28px; letter-spacing: -0.035em; line-height: 1.05; font-weight: 700; }
+    h1 em { display: block; font-style: italic; font-weight: 400; }
+    .recipe-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .recipe-options button { min-height: 56px; padding: 12px 8px; border: 1px solid var(--control-edge); border-radius: 6px; background: var(--panel-fill); color: var(--primary); font-weight: 650; font-size: 18px; }
+    .recipe-options button[aria-pressed=true] { border-color: var(--action-fill); background: var(--action-fill); color: var(--on-action); }
+    .recipe-options button:not([aria-pressed=true]):hover { background: var(--selection-fill); }
+    .control-group { display: flex; flex-direction: column; gap: 8px; }
+    label { color: var(--secondary); font-size: 14px; font-weight: 500; }
+    .slider-group label { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+    .slider-value { font-family: var(--numbers); font-size: 14px; font-weight: 600; color: var(--primary); }
+    .now-btn { min-height: 40px; padding: 8px 12px; align-self: flex-start; background: transparent; color: var(--action-fill); border: 1px solid var(--control-edge); border-radius: 4px; font-weight: 600; }
+    .now-btn:hover { background: var(--selection-fill); }
+    .start-controls { position: relative; }
+    .start-controls label { min-height: 40px; padding-right: 68px; align-items: center; }
+    .start-controls .now-btn { position: absolute; top: 0; right: 0; }
+    input[type=range] { appearance: none; -webkit-appearance: none; width: 100%; height: 32px; background: transparent; accent-color: var(--action-fill); cursor: pointer; }
+    input[type=range]::-webkit-slider-runnable-track { height: 3px; background: var(--control-edge); }
+    input[type=range]::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: 22px; height: 22px; margin-top: -9.5px; background: var(--action-fill); border: 3px solid var(--panel-fill); border-radius: 50%; box-shadow: 0 0 0 1px var(--action-fill); }
+    input[type=range]::-moz-range-track { height: 3px; background: var(--control-edge); }
+    input[type=range]::-moz-range-thumb { width: 16px; height: 16px; background: var(--action-fill); border: 3px solid var(--panel-fill); border-radius: 50%; box-shadow: 0 0 0 1px var(--action-fill); }
+    .rise-options { display: flex; gap: 8px; }
+    .rise-option { flex: 1; position: relative; }
+    .rise-option input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+    .rise-option label { min-height: 72px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 8px; border: 1px solid var(--control-edge); border-radius: 4px; color: var(--primary); cursor: pointer; }
+    .rise-option input:checked + label { background: var(--selection-fill); border-color: var(--action-fill); box-shadow: inset 0 0 0 1px var(--action-fill); }
+    .rise-icon { font-size: 18px; line-height: 1; }
+    .rise-label { font-weight: 600; }
+    .rise-detail { font-size: 12px; color: var(--secondary); }
+    .jorn-controls { display: flex; flex-direction: column; gap: 24px; }
+    .own-times { border: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; min-width: 0; }
+    .own-times legend { margin-bottom: 12px; color: var(--secondary); font-size: 14px; }
+    .own-times label { font-size: 13px; }
+    input[type=number] { width: 100%; min-width: 0; min-height: 44px; padding: 8px; border: 1px solid var(--control-edge); border-radius: 4px; color: var(--primary); background: var(--input-fill); font-family: var(--numbers); }
+    input::placeholder { color: var(--secondary); opacity: 1; font-family: inherit; }
+    input:invalid { border: 2px solid var(--error); }
+    .input-error { font-size: 13px; color: var(--error); }
+    .main { padding: 32px; overflow-y: auto; min-width: 0; }
+    .timeline, .timeline.jorn { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+    .step { position: relative; padding: 20px; border: 1px solid var(--separator); display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+    .step.active { border-top: 3px solid var(--action-fill) !important; padding-top: 18px; }
+    .step-header { display: flex; align-items: baseline; gap: 12px; }
+    .step-number { font-family: var(--numbers); font-size: 13px; font-weight: 500; }
+    .step-title { font-family: var(--headings); font-size: 19px; font-weight: 650; line-height: 1.25; }
+    .now-marker { font-size: 12px; font-weight: 650; color: var(--action-fill); }
+    .step-times { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 8px; row-gap: 4px; }
+    .step-start-time { font: 600 26px/1.1 var(--numbers); letter-spacing: -0.055em; }
+    .step-date { font-size: 12px; }
+    .step-end-range { display: inline-flex; align-items: baseline; gap: 6px; }
+    .step-end { font: 500 14px var(--numbers); }
+    .step-arrow { font-size: 14px; }
+    .step-duration { font-size: 13px; font-weight: 500; }
+    .step-desc { font-size: 15px; line-height: 1.5; }
+    .step-desc strong { font-weight: 700; }
+    .step-ingredients { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+    .ingredient { font-size: 16px; font-weight: 600; }
+    .ingredient .amount { font-family: var(--numbers); font-size: 17px; font-weight: 650; }
+    .tip { font-size: 14px; line-height: 1.45; padding-top: 4px; }
+    .finish-row { display: flex; gap: 16px; align-items: center; padding: 24px 0; margin-top: 16px; border-top: 2px solid var(--action-fill); }
+    .finish-text { font-family: var(--headings); font-size: 26px; font-weight: 650; letter-spacing: -0.025em; }
+    .finish-sub { font-size: 14px; color: var(--secondary); margin-top: 4px; }
+    .resources { font-size: 14px; color: var(--secondary); }
+    .resources summary { cursor: pointer; min-height: 40px; padding: 8px 0; }
+    .resources p { margin-top: 8px; line-height: 1.5; }
+    .resources a { color: var(--action-fill); text-underline-offset: 3px; }
+    .main > .resources { border-top: 1px solid var(--separator); padding-top: 8px; }
+    @media (max-width: 1250px) and (min-width: 901px) { .timeline, .timeline.jorn { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 900px) {
-      .layout {
-        grid-template-columns: 1fr;
-        grid-template-rows: auto 1fr;
-        height: auto;
-        min-height: 100vh;
-      }
-      body { overflow: auto; }
-      .sidebar {
-        border-right: none;
-        border-bottom: 1px solid var(--flour);
-        padding: 1.2rem;
-      }
-      .timeline {
-        grid-template-columns: 1fr;
-      }
-      .connector { display: none; }
-      .main { padding: 1.2rem; }
+      .layout { height: auto; display: block; }
+      .sidebar { padding: 24px; border-right: 0; border-bottom: 1px solid var(--separator); gap: 12px; }
+      .sidebar header h1 em { display: inline; }
+      .main { padding: 24px; overflow: visible; }
+      .timeline, .timeline.jorn { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .jorn-controls { gap: 12px; }
     }
-
+    @media (max-width: 600px) {
+      .sidebar, .main { padding: 20px; }
+      .timeline, .timeline.jorn { grid-template-columns: 1fr; gap: 12px; }
+      .step { padding: 20px; }
+      .sidebar header h1 { font-size: 26px; }
+      .finish-text { font-size: 22px; }
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { color-scheme: dark; --base-fill: #1f1812; --panel-fill: #2a2119; --input-fill: #35291f; --primary: #fff7e9; --secondary: #dfcbb1; --separator: #69513c; --control-edge: #ad8b67; --step-edge: #ad8b67; --action-fill: #e2bf8e; --on-action: #2c2015; --selection-fill: #4c3824; --focus: #dba96f; --error: #ffb6a8; }
+    }
     @media print {
-      * {
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-        transition: none !important;
-        animation: none !important;
-      }
-
-      @page { size: A4; margin: 1.5cm 2.5cm 3cm 1.8cm; }
-
-      body {
-        overflow: visible;
-        height: auto;
-        background: white;
-        color: #2C2416;
-        font-size: 9pt;
-      }
-
-      body::before { display: none; }
+      :root { --primary: #111; --secondary: #333; --action-fill: #111; }
+      @page { size: A4; margin: 15mm; }
+      body { background: white; color: black; font-size: 10pt; }
       .layout { display: block; height: auto; }
       .sidebar { display: none; }
-
-      .print-header {
-        display: flex !important;
-        align-items: baseline;
-        gap: 1rem;
-        border-bottom: 2.5px solid #8B5E34;
-        padding: 0.6rem 0.9rem;
-        margin-bottom: 0.9rem;
-      }
-
-      .print-header h1 { font-size: 24pt; margin: 0; }
-
-      .print-header .print-meta {
-        font-size: 9pt;
-        color: #7A6652;
-        font-weight: 300;
-      }
-
-      .main { padding: 0.6rem 0.9rem 0; overflow: visible; }
-
-      .timeline {
-        display: flex;
-        flex-direction: column;
-        gap: 0;
-      }
-
-      .step {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: baseline;
-        gap: 0;
-        padding: 0.75rem 0 0.75rem 2.8rem;
-        border-bottom: 1px solid #EDE4D3;
-        border-radius: 0 !important;
-        border-left: none !important;
-        border-right: none !important;
-        border-top: none !important;
-        opacity: 1 !important;
-        transform: none !important;
-        background: transparent !important;
-        page-break-inside: avoid;
-        position: relative;
-      }
-
-      .step.past { opacity: 1 !important; }
-      .step .connector { display: none; }
+      .print-header { display: flex !important; flex-direction: column; gap: 8px; padding-bottom: 16px; border-bottom: 2px solid black; }
+      .print-header h1 { font-size: 24pt; }
+      .print-header h1 em { display: inline; }
+      .print-meta { font-size: 10pt; }
+      .main { padding: 16px 0 0; overflow: visible; }
+      .timeline, .timeline.jorn { display: block; }
+      .step { padding: 16px 0; border: 0; border-bottom: 1px solid #bbb; gap: 8px; break-inside: avoid; background: white !important; outline: 0 !important; }
+      .step * { color: black !important; background: transparent !important; }
+      .step-title { font-size: 13pt; }
+      .step-start-time { font-size: 14pt; }
+      .step-desc, .ingredient, .ingredient .amount { font-size: 10pt; }
+      .tip, .step-duration { font-size: 9pt; }
       .now-marker { display: none !important; }
-
-      .step-number {
-        position: absolute;
-        left: 0;
-        top: 0.75rem;
-        width: 2rem;
-        height: 2rem;
-        font-size: 0.75rem;
-        font-weight: 700;
-        background: #5C3D1E !important;
-        border: none !important;
-        color: #F5EDE0 !important;
-      }
-
-      .step-header {
-        width: 100%;
-        display: flex;
-        align-items: baseline;
-        gap: 0.4rem;
-        margin-bottom: 0.3rem;
-      }
-
-      .step-title {
-        font-size: 13pt !important;
-        font-weight: 700 !important;
-        color: #5C3D1E !important;
-      }
-
-      .step-times {
-        display: inline;
-        color: #3D2E1C !important;
-      }
-
-      .step-start-time {
-        font-size: 11pt !important;
-        font-weight: 700;
-        color: #2C2416 !important;
-      }
-
-      .step-date {
-        color: #7A6652 !important;
-        font-size: 8.5pt !important;
-      }
-
-      .step-arrow {
-        color: #D4A96A !important;
-        font-size: 8.5pt !important;
-        margin: 0 0.15rem;
-      }
-
-      .step-end {
-        color: #5C3D1E !important;
-        font-size: 9pt !important;
-      }
-
-      .step-duration {
-        font-size: 7.5pt !important;
-        color: #8B5E34 !important;
-        background: #F5EDE0 !important;
-        padding: 0.1rem 0.4rem;
-        border-radius: 3px;
-      }
-
-      .step-desc, .step-desc strong {
-        width: 100%;
-        color: #3D2E1C !important;
-        font-size: 10pt !important;
-        line-height: 1.45;
-        margin-top: 0.3rem;
-      }
-
-      .step-ingredients {
-        width: 100%;
-        gap: 0.2rem !important;
-        margin-top: 0.3rem !important;
-      }
-
-      .ingredient {
-        background: #F5EDE0 !important;
-        border: 1px solid #EDE4D3 !important;
-        color: #5C3D1E !important;
-        font-size: 8.5pt !important;
-        padding: 0.05rem 0.35rem;
-      }
-
-      .tip {
-        width: 100%;
-        font-size: 8.5pt !important;
-        color: #7A6652 !important;
-        background: transparent !important;
-        border-left: 2px solid #D4A96A !important;
-        padding: 0.15rem 0.5rem;
-        border-radius: 0;
-        margin-top: 0.3rem;
-      }
-
-      .finish-row {
-        margin-top: 0.9rem;
-        background: #5C3D1E !important;
-        color: #F5EDE0;
-        padding: 0.6rem 0.9rem;
-        border-radius: 8px;
-        opacity: 1 !important;
-      }
-
-      .finish-row::before { display: none; }
-      .finish-text { font-size: 14pt; }
-      .finish-sub { font-size: 9pt; }
+      .finish-row { break-inside: avoid; }
+      .resources { display: none; }
     }
   </style>
 </head>
@@ -670,26 +163,22 @@
     <div class="sidebar">
       <header>
         <h1>Zuurdesem <em>Tijdlijn</em></h1>
-        <p class="subtitle">Start nu en zie wanneer elke stap klaar is</p>
+        <span class="brand-image" aria-hidden="true"><img src="og-image.png" alt="" width="80" height="64" decoding="async" fetchpriority="low"></span>
       </header>
 
       <div class="recipe-options" role="group" aria-label="Recept">
         <button type="button" id="recipe-michiel" aria-pressed="true">Michiel</button>
         <button type="button" id="recipe-jorn" aria-pressed="false">Jorn</button>
       </div>
-      <div class="control-group">
-        <label>Start</label>
-        <button class="now-btn" id="now-btn">
-          Nu starten <span class="time-preview" id="now-preview"></span>
-        </button>
-      </div>
-
+      <div class="start-controls">
       <div class="control-group slider-group">
-        <label>
+        <label for="start-time">
           Starttijd
           <span class="slider-value" id="start-time-display">00:00</span>
         </label>
         <input type="range" id="start-time" min="0" max="95" value="0" step="1">
+      </div>
+      <button class="now-btn" id="now-btn" aria-label="Starttijd op nu zetten" title="Starttijd op nu zetten">↻ Nu</button>
       </div>
 
       <div class="control-group" id="rise-method-group">
@@ -715,7 +204,7 @@
       </div>
 
       <div class="control-group slider-group" id="fridge-hours-group">
-        <label>
+        <label for="fridge-hours">
           Koelkast
           <span class="slider-value" id="fridge-hours-display">12 uur</span>
         </label>
@@ -723,7 +212,7 @@
       </div>
 
       <div class="control-group slider-group" id="room-hours-group" style="display: none;">
-        <label>
+        <label for="room-hours">
           Kamertemperatuur
           <span class="slider-value" id="room-hours-display">3 uur</span>
         </label>
@@ -738,21 +227,22 @@
           <label for="bulk-hours">Bulkrijs <span class="slider-value" id="bulk-display">3 uur</span></label>
           <input type="range" id="bulk-hours" min="3" max="5" value="3" step="0.5">
         </div>
-        <p class="timing-note">Rijzen tot verdubbeld: circa 3 uur bij 30 °C, 3-5 uur als het koeler is.</p>
         <div id="jorn-fridge-slot"></div>
+        <fieldset class="own-times">
+        <legend>Eigen tijden · minuten</legend>
         <div class="control-group">
-          <label for="shaping-minutes">Vormen · actieve minuten</label>
+          <label for="shaping-minutes">Vormen (actief)</label>
           <input type="number" id="shaping-minutes" min="0" step="any" placeholder="Onbekend" aria-describedby="shaping-error">
           <span class="input-error" id="shaping-error" hidden>Vul nul of een positief aantal minuten in.</span>
         </div>
         <div class="control-group">
-          <label for="preheat-minutes">Voorverwarmen · minuten</label>
+          <label for="preheat-minutes">Voorverwarmen</label>
           <input type="number" id="preheat-minutes" min="0" step="any" placeholder="Onbekend" aria-describedby="preheat-error">
           <span class="input-error" id="preheat-error" hidden>Vul nul of een positief aantal minuten in.</span>
         </div>
-        <p class="timing-note">Vul je eigen vorm- en voorverwarmtijd in voor een complete planning. De 15 minuten rust staan al in de tijdlijn.</p>
+        </fieldset>
         <details class="resources">
-          <summary>🫙 Basisstarter onderhouden</summary>
+          <summary>Basisstarter onderhouden</summary>
           <p>Los van de broodtijdlijn: voed eens per week of na veel gebruik, bijvoorbeeld 100 g basisstarter + 100 g bloem + 100 g water (1:1:1). Laat circa 1 uur buiten de koelkast staan en zet vóór verdubbeling terug.</p>
         </details>
       </div>
@@ -760,9 +250,9 @@
 
     <div class="main">
       <div class="timeline" id="timeline"></div>
-      <div id="finish"></div>
+      <div id="finish" role="status" aria-live="polite" aria-atomic="true"></div>
       <details class="resources">
-        <summary>🎬 Kneden en vouwen · Wat Schaft de Podcast</summary>
+        <summary>Kneden en vouwen · Wat Schaft de Podcast</summary>
         <p><a href="https://watschaftdepodcast.com/podcast/sauzen/" target="_blank" rel="noopener">De Desem Depressie (podcast 79)</a> · <a href="https://watschaftdepodcast.com/recept/zuurdesem-brood/#h-zuurdesem-brood-shapen" target="_blank" rel="noopener">Vormfilmpjes bij het zuurdesemrecept</a> · <a href="https://watschaftdepodcast.com/podcast/zuurdesem-2-0/" target="_blank" rel="noopener">Zuurdesem 2.0: kneden, rijzen en vormen</a></p>
       </details>
     </div>
@@ -771,7 +261,6 @@
   <script>
     const startTimeInput = document.getElementById('start-time');
     const nowBtn = document.getElementById('now-btn');
-    const nowPreview = document.getElementById('now-preview');
     const riseFridge = document.getElementById('rise-fridge');
     const riseRoom = document.getElementById('rise-room');
     const fridgeHours = document.getElementById('fridge-hours');
@@ -921,15 +410,15 @@
       const shape = optionalMinutes(shapingMinutes);
       const preheat = optionalMinutes(preheatMinutes);
       const definitions = [
-        { title: 'Broodstarter voeden', minutes: 180, desc: 'Haal 60 g basisstarter uit de koelkast en meng in een aparte pot met bloem en lauwwarm water. Laat bij 25-30 °C rijzen tot visueel verdubbeld.', ingredients: ['60 g basisstarter', '60 g bloem', '60 g water'], tip: 'Circa 3 uur; de verdubbeling bepaalt wanneer je verdergaat. De basisstarter blijft apart.' },
+        { title: 'Broodstarter voeden', minutes: 180, durationLabel: 'circa 3 uur', desc: 'Schep basisstarter in een aparte pot. Meng met bloem en lauwwarm water. Laat bij 25-30 °C rijzen tot visueel verdubbeld.', ingredients: ['60 g basisstarter', '60 g bloem', '60 g water'], tip: 'De basisstarter blijft apart in de koelkast.' },
         { title: 'Autolyse', minutes: Number(autolyseMinutes.value), desc: 'Meng alleen bloem en water. Laat 35-45 minuten op kamertemperatuur staan onder een handdoek.', ingredients: ['450 g bloem', '275 ml water'] },
-        { title: 'Kneden', minutes: 10, desc: 'Voeg alle gemaakte broodstarter en het zout toe aan de autolyse. Kneed circa 10 minuten.', ingredients: ['180 g broodstarter', '10 g zout'] },
-        { title: 'Bulkrijs', minutes: Number(bulkHours.value) * 60, desc: 'Laat rijzen tot verdubbeld. Circa 3 uur bij 30 °C; bij koeler weer 3-5 uur.', tip: 'Jorn zet het deeg onbedekt in de oven op 30 °C, met een bakje kokend water ernaast.' },
-        { title: 'Vormen en rusten', minutes: 15 + (shape ?? 0), unknown: shape === null, durationLabel: shape === null ? '15 min rust + vormtijd onbekend' : null, desc: 'Op een licht bebloemd werkblad 4-5 keer uitrekken, rollen en vouwen. Breng op spanning. Laat daarna 15 minuten op de plank rusten onder een handdoek.', tip: 'Na de rust nog twee keer uitrekken en op spanning brengen. Daarna omgekeerd in een rijsmand met doek: bovenkant naar onder, doek dicht. De ingevulde vormtijd telt alle actieve handelingen samen.' },
+        { title: 'Kneden', minutes: 10, durationLabel: 'circa 10 min', desc: 'Kneed alle broodstarter en het zout door het voordeeg.', ingredients: ['180 g broodstarter', '10 g zout'] },
+        { title: 'Bulkrijs', minutes: Number(bulkHours.value) * 60, desc: 'Laat rijzen tot verdubbeld. Bij een lagere temperatuur kan dit 3-5 uur duren.', tip: 'Onbedekt in de oven op 30 °C, met een bakje kokend water ernaast.' },
+        { title: 'Vormen en rusten', minutes: 15 + (shape ?? 0), unknown: shape === null, durationLabel: shape === null ? 'Vormtijd onbekend' : null, desc: 'Op een licht bebloemd werkblad 4-5 keer uitrekken, rollen en vouwen. Breng op spanning. Laat daarna 15 minuten op de plank rusten onder een handdoek.', tip: 'Na de rust nog twee keer uitrekken en op spanning brengen. Daarna omgekeerd in een rijsmand met doek: bovenkant naar onder, doek dicht.' },
         { title: 'Koelkast · overnight', minutes: Number(fridgeHours.value) * 60, desc: 'Laat het deeg in het gesloten doek in de rijsmand 12-16 uur in de koelkast rusten.' },
-        { title: 'Voorverwarmen', minutes: preheat ?? 0, unknown: preheat === null, durationLabel: preheat === null ? 'Duur onbekend' : null, desc: 'Verwarm de oven én de afsluitbare Dutch oven of broodbol tot 240 °C. Laat het deeg in de koelkast tot oven en pan heet zijn.', tip: 'De voorverwarmduur is niet opgegeven; vul je eigen tijd in.' },
-        { title: 'Bakken · afgedekt', minutes: 30, desc: 'Bak 30 minuten op <strong>240 °C</strong> met deksel in de Dutch oven of afgesloten broodbol.' },
-        { title: 'Bakken · korst', minutes: 15, desc: 'Haal het deksel eraf. Bak nog 15 minuten op <strong>185 °C</strong> voor de korst.' }
+        { title: 'Voorverwarmen', minutes: preheat ?? 0, unknown: preheat === null, durationLabel: preheat === null ? 'Duur onbekend' : null, desc: 'Verwarm de oven én de afsluitbare Dutch oven of broodbol tot 240 °C. Laat het deeg in de koelkast tot oven en pan heet zijn.', tip: null },
+        { title: 'Bakken · afgedekt', minutes: 30, desc: 'Bak op <strong>240 °C</strong> in de Dutch oven of broodbol, met het deksel erop.' },
+        { title: 'Bakken · korst', minutes: 15, desc: 'Haal het deksel eraf en verlaag de oven naar <strong>185 °C</strong>.' }
       ];
       return definitions.map((step, index) => {
         const start = cursor;
@@ -948,41 +437,43 @@
       return 0;
     }
 
-    function lerpColor(dark, light, brightness) {
-      const lerp = (a, b, t) => Math.round(a + (b - a) * t);
-      return `rgb(${lerp(dark[0], light[0], brightness)}, ${lerp(dark[1], light[1], brightness)}, ${lerp(dark[2], light[2], brightness)})`;
+    function relativeLuminance(rgb) {
+      const linear = rgb.map(value => {
+        const channel = value / 255;
+        return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+    }
+
+    function contrastRatio(a, b) {
+      const values = [relativeLuminance(a), relativeLuminance(b)].sort((x, y) => y - x);
+      return (values[0] + 0.05) / (values[1] + 0.05);
     }
 
     function stepColors(start, _end) {
       const brightness = dayBrightness(start);
-
-      const nightBg = [26, 22, 38];
-      const dayBg = [250, 246, 240];
-      const nightText = [235, 225, 210];
-      const dayText = [61, 46, 28];
-      const nightSubtle = [185, 170, 155];
-      const daySubtle = [122, 102, 82];
-      const nightBorder = [55, 45, 65];
-      const dayBorder = [237, 228, 211];
-      const nightCrust = [225, 195, 150];
-      const dayCrust = [92, 61, 30];
-      const nightIngBg = [38, 32, 52];
-      const dayIngBg = [245, 237, 224];
-      const nightTipBg = [35, 30, 48];
-      const dayTipBg = [240, 232, 220];
-      const nightDuration = [215, 185, 140];
-      const dayDuration = [200, 149, 108];
-
+      const nightBg = [46, 36, 28];
+      const dayBg = [255, 250, 243];
+      const background = nightBg.map((value, i) => Math.round(value + (dayBg[i] - value) * brightness));
+      const lightText = [255, 248, 235];
+      const darkText = [59, 43, 31];
+      const light = contrastRatio(lightText, background) > contrastRatio(darkText, background);
+      let text = light ? lightText : darkText;
+      if (contrastRatio(text, background) < 4.5) {
+        const white = [255, 255, 255], black = [0, 0, 0];
+        text = contrastRatio(white, background) > contrastRatio(black, background) ? white : black;
+      }
+      const secondary = light ? [222, 205, 181] : [103, 84, 62];
+      const subtle = contrastRatio(secondary, background) >= 4.5 ? secondary : text;
+      const rgb = values => `rgb(${values.join(', ')})`;
       return {
         brightness,
-        bg: lerpColor(nightBg, dayBg, brightness),
-        text: lerpColor(nightText, dayText, brightness),
-        subtle: lerpColor(nightSubtle, daySubtle, brightness),
-        border: lerpColor(nightBorder, dayBorder, brightness),
-        crust: lerpColor(nightCrust, dayCrust, brightness),
-        ingBg: lerpColor(nightIngBg, dayIngBg, brightness),
-        tipBg: lerpColor(nightTipBg, dayTipBg, brightness),
-        duration: lerpColor(nightDuration, dayDuration, brightness),
+        bg: rgb(background),
+        text: rgb(text),
+        subtle: rgb(subtle),
+        border: 'var(--step-edge)',
+        crust: rgb(text),
+        duration: rgb(subtle),
       };
     }
 
@@ -1003,9 +494,7 @@
       for (let index = 0; index < count; index++) {
         const el = document.createElement('div');
         el.className = 'step';
-        el.style.animationDelay = `${0.03 + index * 0.05}s`;
         el.innerHTML = `
-          <div class="connector"></div>
           <div class="step-header">
             <div class="step-number" data-ref="number"></div>
             <div class="step-title" data-ref="title"></div>
@@ -1014,11 +503,11 @@
           <div class="step-times">
             <span class="step-start-time" data-ref="startTime"></span>
             <span class="step-date" data-ref="startDate"></span>
-          </div>
-          <div class="step-times">
-            <span class="step-arrow" data-ref="arrow">&#10132;</span>
+            <span class="step-end-range">
+            <span class="step-arrow" data-ref="arrow">→</span>
             <span class="step-end" data-ref="endTime"></span>
             <span class="step-date" data-ref="endDate"></span>
+            </span>
           </div>
           <div class="step-duration" data-ref="duration"></div>
           <div class="step-desc" data-ref="desc"></div>
@@ -1036,7 +525,6 @@
 
       finishEl.innerHTML = `
         <div class="finish-row">
-          <span class="finish-icon">&#127838;</span>
           <div>
             <div class="finish-text" data-ref="finishText"></div>
             <div class="finish-sub" data-ref="finishSub"></div>
@@ -1049,7 +537,6 @@
 
     function render() {
       const now = new Date();
-      nowPreview.textContent = formatTime(now);
 
       if (useNow) {
         const quarterIndex = Math.round((now.getHours() * 60 + now.getMinutes()) / 15);
@@ -1080,22 +567,16 @@
         el.style.color = colors.text;
 
         refs.number.textContent = step.number;
-        if (isDark) {
-          refs.number.style.background = colors.crust;
-          refs.number.style.borderColor = colors.crust;
-          refs.number.style.color = colors.bg;
-        } else {
-          refs.number.style.background = '';
-          refs.number.style.borderColor = '';
-          refs.number.style.color = '';
-        }
+        refs.number.style.color = colors.subtle;
 
         refs.title.textContent = step.title;
         refs.title.style.color = colors.crust;
 
         refs.nowMarker.style.display = active ? '' : 'none';
+        refs.nowMarker.style.color = colors.crust;
 
         refs.startTime.textContent = `${step.startUncertain ? '≥ ' : ''}${formatTime(step.start)}`;
+        refs.startTime.setAttribute('aria-label', `${step.startUncertain ? 'Op zijn vroegst ' : ''}${formatTime(step.start)}`);
         refs.startTime.style.color = isDark ? colors.crust : '';
         refs.startDate.textContent = startDate;
         refs.startDate.style.color = colors.subtle;
@@ -1109,7 +590,6 @@
         refs.endTime.parentElement.hidden = Boolean(step.unknown && step.minutes === 0);
         refs.duration.textContent = step.durationLabel || formatDuration(step.duration);
         refs.duration.style.color = colors.duration;
-        refs.duration.style.background = `rgba(${isDark ? '200,170,130' : '200,149,108'},0.12)`;
 
         refs.desc.innerHTML = step.desc;
         refs.desc.style.color = colors.subtle;
@@ -1118,7 +598,7 @@
         if (step.ingredients) {
           refs.ingredients.style.display = '';
           refs.ingredients.innerHTML = step.ingredients
-            .map(ingredient => `<span class="ingredient" style="background:${colors.ingBg};border-color:${colors.border};color:${colors.crust}">${ingredient}</span>`)
+            .map(ingredient => `<span class="ingredient" style="color:${colors.crust}">${ingredient.replace(/^(\d+(?:[.,]\d+)?)\s*(g|ml)\b/, '<span class="amount">$1 $2</span>')}</span>`)
             .join('');
         } else {
           refs.ingredients.style.display = 'none';
@@ -1127,8 +607,6 @@
         if (step.tip) {
           refs.tip.style.display = '';
           refs.tip.textContent = step.tip;
-          refs.tip.style.background = colors.tipBg;
-          refs.tip.style.borderColor = colors.crust;
           refs.tip.style.color = colors.subtle;
         } else {
           refs.tip.style.display = 'none';
@@ -1136,7 +614,7 @@
       }
 
       finishTextEl.textContent = `${missingTiming() ? 'Op z’n vroegst' : 'Vers brood om'} ${formatTime(finishTime)}`;
-      finishSubEl.textContent = `${formatDate(finishTime)}: ${missingTiming() ? 'exclusief onbekende vorm- en/of voorverwarmtijd; ≥ is op z’n vroegst.' : 'even laten afkoelen!'}`;
+      finishSubEl.textContent = `${formatDate(finishTime)}: ${missingTiming() ? `nog zonder ${[optionalMinutes(shapingMinutes) === null ? 'vormtijd' : '', optionalMinutes(preheatMinutes) === null ? 'voorverwarmen' : ''].filter(Boolean).join(' en ')}.` : 'even laten afkoelen!'}`;
 
       const startTime = getStartTime();
       printMeta.textContent = `${isJorn() ? 'Jorn' : 'Michiel'} · Start: ${formatTime(startTime)} ${formatDate(startTime)} · ${isFridge() ? 'Koelkastrijs' : 'Kamertemperatuur'} ${getRiseHours()}u`;

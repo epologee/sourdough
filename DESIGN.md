@@ -1,0 +1,29 @@
+# Baking schedule
+
+A home baker plans a loaf, then checks quantities between mixing, waiting and heating the oven. The two named recipes, their step order, quantities, independent timing controls and day/night indication remain the product's structure.
+
+## Character
+
+The surface is a baker's recipe card: warm material around precise, readable measurements. A compact crop of the existing bread image gives the header its subject without adding a hero section ahead of the controls. Serif titles provide the recipe-book register; method text stays in a readable system sans-serif, and clock times and quantities keep lining, tabular figures. Complete thin borders keep each operation, its quantities and its times together as one card. There are no shadows, decorative badges or entrance animations.
+
+The existing `og-image.png` supplies the material. The flour jar is near-neutral (233, 230, 223) over (2240, 800)-(2300, 980); the crust at (1450, 710) is (134, 98, 72), and the deep blade shadow at (1810, 1100) is (46, 23, 7). The light ground and card fills come from bright flour tints, action and border colours from the crust family, and nighttime fills from its deep shadow. Text-on-fill pairs are defined separately for light and dark appearances and for time-based day/night steps. Intermediate sunrise/sunset colours choose the foreground with the stronger measured contrast.
+
+Charter, with Georgia as fallback, is reserved for the title and step names: a familiar book face, at headline size. It does not carry small controls or data. The system sans-serif carries method text and controls; system monospace carries clock times and weighed amounts. Ingredient quantities remain in their existing position and are large enough to scan independently of the method.
+
+The header image is decorative and uses the already-tracked bread asset. Its fixed footprint keeps the controls stable as the image loads. It is cropped in CSS around the loaf; no extra illustration or stock photograph is introduced. The rest of the page remains the planning tool, including the compact paired minute fields and reset-to-now action beside the start time.
+
+## Reference and level
+
+Observed 11 December 2026: [Sous, Deborah Etsenake](https://deborahetsenake.com/work/sous), whose case study identifies the tablet rebuild as 2025-26 and the work as 2026. Its inspected tablet mockups group numeric information on shared baselines, keep explanatory content subordinate, and reserve filled controls for actions. Those mechanisms inform hierarchy here; the product's own bread image determines the character and palette. The reference is a published design case study, not evidence that the underlying app shipped or that its usability claims have been independently measured.
+
+## Information homes
+
+- Recipe names: the two large selectors.
+- Start time: the start-time control; the adjacent button resets it to now.
+- Chosen rest durations: their controls; step durations repeat them because the timeline must remain usable while the controls are off screen.
+- Temperature and visual readiness: the method for the relevant step, without another sidebar explanation.
+- Missing active shaping and preheat minutes: two adjacent optional fields. Affected steps and the final time retain their uncertainty; no duration is guessed.
+- The 15-minute rest remains explicit in the shaping step and is excluded from active shaping minutes.
+- Starter maintenance and technique references stay separate from the bread schedule.
+
+Dates remain with steps to orient the baker after scrolling. Step numbers remain because a baker can refer back to a numbered operation. Both are deliberate repetitions for navigation. Recipe data and calculations are unchanged.
