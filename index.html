@@ -37,8 +37,8 @@
     [hidden] { display: none !important; }
     body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 15px; line-height: 1.45; color: var(--primary); background: var(--base-fill); }
     button, input, select { font: inherit; }
-    button, summary, input[type=range], .rise-option label { -webkit-tap-highlight-color: transparent; }
-    button:focus-visible, input:focus-visible, summary:focus-visible, a:focus-visible, .rise-option input:focus-visible + label { outline: 3px solid var(--focus); outline-offset: 4px; }
+    button, input[type=range], .rise-option label { -webkit-tap-highlight-color: transparent; }
+    button:focus-visible, input:focus-visible, a:focus-visible, .rise-option input:focus-visible + label { outline: 3px solid var(--focus); outline-offset: 4px; }
     button { cursor: pointer; }
     .layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); height: 100dvh; }
     .sidebar { display: flex; flex-direction: column; gap: 24px; padding: 32px 24px; overflow-y: auto; background: var(--panel-fill); border-right: 1px solid var(--separator); }
@@ -123,8 +123,6 @@
     .window-plan { font-size: 12px; margin-top: 8px; }
     .readiness { font-size: 14px; line-height: 1.45; margin-top: 10px; }
     .timing-advice { margin-top: 8px; font-size: 13px; line-height: 1.45; }
-    .timing-advice summary { cursor: pointer; min-height: 32px; padding: 4px 0; }
-    .timing-advice p { margin-top: 6px; }
     .house-planner { --gantt-label: 132px; margin-bottom: 16px; }
     .planner-heading { display: flex; justify-content: flex-end; margin-bottom: 6px; }
     .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -166,7 +164,9 @@
     .resources dl { line-height: 1.5; }
     .resources dt { font-weight: 650; color: var(--primary); margin-top: 12px; scroll-margin-top: 20px; }
     .resources dd { margin: 2px 0 12px; }
-    .resources summary { cursor: pointer; min-height: 40px; padding: 8px 0; }
+    .resources h2, .resources h3 { font: 650 18px/1.3 var(--headings); color: var(--primary); margin: 8px 0; }
+    .reference-nav { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 24px 0 16px; font-size: 14px; }
+    .reference-nav a { color: var(--action-fill); text-underline-offset: 3px; }
     .resources p { margin-top: 8px; line-height: 1.5; }
     .resources a { color: var(--action-fill); text-underline-offset: 3px; }
     .main > .resources { border-top: 1px solid var(--separator); padding-top: 8px; }
@@ -219,15 +219,13 @@
       .timing-window { padding: 8px 0; }
       .window-band { background: #ccc !important; }
       .window-marker { background: black !important; }
-      .timing-advice::details-content { content-visibility: visible; }
-      .timing-advice summary { list-style: none; min-height: 0; }
       .finish-row { break-inside: avoid; }
-      .resources { display: none; }
+      .resources { font-size: 9pt; break-inside: avoid; }
       #baking-words { display: block; font-size: 9pt; break-inside: avoid; }
       #baking-words dl { line-height: 1.3; }
       #baking-words dt { margin-top: 6px; break-after: avoid; }
       #baking-words dd { margin: 2px 0 6px; break-inside: avoid; }
-      #baking-words::details-content { content-visibility: visible; }
+      .reference-nav { display: none; }
     }
   </style>
 </head>
@@ -246,7 +244,7 @@
       <div class="recipe-options" role="group" aria-label="Recept">
         <button type="button" id="recipe-michiel" aria-pressed="true">Michiel</button>
         <button type="button" id="recipe-jorn" aria-pressed="false">Jorn</button>
-        <button type="button" id="recipe-house" aria-pressed="false">Yoris</button>
+        <button type="button" id="recipe-house" aria-pressed="false">Proef</button>
       </div>
       <div class="start-controls">
       <div class="control-group slider-group">
@@ -326,10 +324,7 @@
           <span class="input-error" id="preheat-error" hidden>Vul nul of een positief aantal minuten in.</span>
         </div>
         </fieldset>
-        <details class="resources" id="starter-maintenance">
-          <summary>Basisstarter onderhouden</summary>
-          <p>Los van de broodtijdlijn: voed eens per week of na veel gebruik, bijvoorbeeld 100 g basisstarter + 100 g bloem + 100 g water (1:1:1). Laat circa 1 uur buiten de koelkast staan en zet vóór verdubbeling terug.</p>
-        </details>
+
       </div>
     </div>
 
@@ -341,8 +336,13 @@
       </section>
       <div class="timeline" id="timeline" role="list" aria-label="Bakstappen"></div>
       <div id="finish" role="status" aria-live="polite" aria-atomic="true"></div>
-      <details class="resources" id="baking-words">
-        <summary>Bakwoorden · wat zie en doe je?</summary>
+      <nav class="reference-nav" aria-label="Naslag"><a href="#baking-words">Bakwoorden</a><a href="#starter-maintenance">Starter onderhouden</a><a href="#technique-links">Techniek en bronnen</a></nav>
+        <section class="resources" id="starter-maintenance">
+        <h2>Basisstarter onderhouden</h2>
+          <p>Los van de broodtijdlijn: voed eens per week of na veel gebruik, bijvoorbeeld 100 g basisstarter + 100 g bloem + 100 g water (1:1:1). Laat circa 1 uur buiten de koelkast staan en zet vóór verdubbeling terug.</p>
+        </section>
+      <section class="resources" id="baking-words">
+        <h2>Bakwoorden · wat zie en doe je?</h2>
         <dl>
           <dt id="word-base" tabindex="-1">Basisstarter</dt><dd>De voorraad bloem, water, gisten en melkzuurbacteriën die je bewaart en blijft voeden. Je neemt er een deel van voor je brood.</dd>
           <dt id="word-ripe" tabindex="-1">Rijpe starter · broodstarter · levain</dt><dd>Broodstarter is de apart gevoede portie voor dit brood; levain is een andere naam. Hij is rijp als hij na het voeden flink is gerezen, vol belletjes zit en rond zijn hoogste punt is, vóór hij duidelijk inzakt. Dan kan hij het deeg laten rijzen.</dd>
@@ -353,15 +353,15 @@
           <dt id="word-cold" tabindex="-1">Koude narijs · overnight</dt><dd>Het gevormde brood rijst langzaam verder in de koelkast, meestal gedurende de nacht. De kou remt de fermentatie; zij stopt die niet meteen.</dd>
           <dt id="word-cover" tabindex="-1">Doek of deksel?</dt><dd>Bij de eerste rijs: bak met deksel tegen uitdrogen; luchtdicht hoeft niet. Bij het vormen: doek voor de korte rust. In de koelkast: bebloemde doek ín een mand of kom als steun, plus een deksel, bord of zak erover tegen uitdrogen. Een doek alleen sluit vocht minder goed in.</dd>
         </dl>
-      </details>
-      <details class="resources" id="house-sources" hidden>
-        <summary>Onderbouwing van het proefrecept</summary>
+      </section>
+      <section class="resources" id="house-sources" hidden>
+        <h2>Onderbouwing van het proefrecept</h2>
         <p>Voor 1 brood; verdubbel alle hoeveelheden voor 2. Dit proefrecept is nog niet proefgebakken. Werkwijze aangepast aan een broodbol: <a href="https://www.theperfectloaf.com/beginners-sourdough-bread/" target="_blank" rel="noopener">The Perfect Loaf</a> en <a href="https://www.kingarthurbaking.com/recipes/naturally-leavened-sourdough-bread-recipe" target="_blank" rel="noopener">King Arthur Baking</a>. Temperatuur en eerste rijs: <a href="https://thesourdoughjourney.com/wp-content/uploads/2024/01/The-The-SECRET-of-Bulk-Fermentation-Measuring-Dough-Temperature-and-Percentage-Rise.pdf" target="_blank" rel="noopener">The Sourdough Journey (2024)</a>, een praktijkreferentie voor vergelijkbaar deeg met 20% starter en een koelkastnacht; geen gevalideerde voorspelling voor dit recept. Starteractiviteit verschilt sterk: <a href="https://www.kingarthurbaking.com/blog/2025/03/13/sourdough-feeding-ratios" target="_blank" rel="noopener">King Arthur, voedingsproef (2025)</a>. Daarom heeft de starter nog geen numeriek rijpheidsvenster bij jouw temperatuur. Over tijd, temperatuur en deegstructuur: <a href="https://www.mdpi.com/2304-8158/13/13/2132" target="_blank" rel="noopener">Sourdough Bread Quality: Facts and Factors (2024)</a>. Dit is een praktische afleiding, geen wetenschappelijk bewezen winnaar.</p>
-      </details>
-      <details class="resources" id="technique-links">
-        <summary>Kneden en vouwen · Wat Schaft de Podcast</summary>
+      </section>
+      <section class="resources" id="technique-links">
+        <h2>Kneden en vouwen · Wat Schaft de Podcast</h2>
         <p><a href="https://watschaftdepodcast.com/podcast/sauzen/" target="_blank" rel="noopener">De Desem Depressie (podcast 79)</a> · <a href="https://watschaftdepodcast.com/recept/zuurdesem-brood/#h-zuurdesem-brood-shapen" target="_blank" rel="noopener">Vormfilmpjes bij het zuurdesemrecept</a> · <a href="https://watschaftdepodcast.com/podcast/zuurdesem-2-0/" target="_blank" rel="noopener">Zuurdesem 2.0: kneden, rijzen en vormen</a></p>
-      </details>
+      </section>
     </div>
   </div>
 
@@ -579,13 +579,13 @@
       const temperature = Number(doughTemperature.value);
       const bulk = BULK_REFERENCES[temperature];
       return [
-        { kind: 'Rijpheid bepaalt', context: 'koeler → later', unknown: true, ready: 'Ongeveer verdubbeld, vol belletjes en rond het hoogste punt? Dan heb je een rijpe starter.', advice: 'Nog weinig gerezen? Laat verder rijpen en controleer de temperatuur. Begint hij net in te zakken, gebruik hem dan nu. Sterk ingezakt of nauwelijks actief? Voed opnieuw. Tijd alleen zegt niet dat hij rijp of onbruikbaar is.' },
-        { kind: 'Rustvenster', context: 'kamertemperatuur', min: 30, max: 45, ready: 'Alle bloem is bevochtigd; het deeg heeft gerust en is makkelijker te verwerken.', advice: 'Nog droge bloem? Meng die erdoor. Iets langer rusten is meestal geen probleem; dek af tegen uitdrogen. Starter nog niet rijp? Wacht met toevoegen.' },
-        { kind: 'Rijpheid bepaalt', context: `circa ${temperature} °C deeg`, min: bulk.min * 60, max: bulk.max * 60, ready: `Luchtig, belletjes en circa ${bulk.rise}% volumegroei als eerste richtpunt bij ${temperature} °C. Beoordeel samen; ijk dit na je eerste broden.`, advice: 'Eerder voldoende gerezen? Ga eerder vormen; de klok hoeft niet af te lopen. Nog compact? Wacht en controleer de deegtemperatuur. Slap, inzakkend en moeilijk op spanning te brengen? Vorm voorzichtig en verkort de verdere rijs; een vormbrood of focaccia kan dan beter lukken.' },
-        { kind: 'Korte rust', context: 'plus actief vormen', min: 20, max: 20, point: true, ready: 'Het deeg ontspant na het voorvormen; vorm daarna de gladde buitenkant op spanning.', advice: 'Veert het direct terug of scheurt het? Geef enkele minuten extra rust. Dek af; voorkom een droge huid. De actieve vormtijd staat los van deze rust.' },
-        { kind: 'Koude buffer', context: 'circa 4 °C koelkast', min: 8 * 60, max: 16 * 60, ready: 'Gevormd en afgedekt, iets verder gerezen. De koude nacht remt; zij zet het proces niet stil.', advice: 'Bak eerder binnen je planning als het deeg duidelijk ver gerezen is. Langer koud laten staan kan, maar hangt van eerdere rijs en werkelijke koelkasttemperatuur af. 16 uur is geen harde houdbaarheidsgrens. Tel het wachten tijdens voorverwarmen mee als koude tijd.' },
-        { kind: 'Timer, dan gaarheid', context: '230 °C', min: 45, max: 50, ready: 'Eerst 20 minuten met deksel. Daarna zonder deksel tot de korst goed bruin is; met kernthermometer rond 97 °C.', advice: 'Na 20 minuten gaat het deksel eraf. Controleer de korst vanaf 25 minuten zonder deksel. Nog bleek? Bak langer. Te snel donker? Verlaag de temperatuur of scherm de bovenkant af. Kamertemperatuur bepaalt dit nauwelijks; de werkelijke ovenwarmte wel.' },
-        { kind: 'Minimum', context: 'op een rooster', min: 120, max: null, minimum: true, ready: 'Minstens 2 uur afgekoeld, liefst tot de kruim niet meer warm is.', advice: 'Nog warm? Wacht langer: de kruim kan bij vroeg snijden klef lijken. Langer afkoelen is geen probleem; laat het brood uit de hete bol en onafgedekt op het rooster.' }
+        { kind: 'Rijpheid bepaalt', context: 'koeler → later', unknown: true, ready: 'Ongeveer verdubbeld, vol belletjes en rond het hoogste punt? Dan heb je een rijpe starter.', advice: 'Weinig gerezen? Wacht en controleer de temperatuur. Net aan het inzakken? Gebruik nu. Sterk ingezakt of nauwelijks actief? Voed opnieuw; de klok bepaalt de rijpheid niet.' },
+        { kind: 'Rustvenster', context: 'kamertemperatuur', min: 30, max: 45, ready: 'Alle bloem is bevochtigd; het deeg heeft gerust en is makkelijker te verwerken.', advice: 'Droge bloem? Meng die erdoor. Dek af; iets langer rusten kan. Wacht met toevoegen tot de starter rijp is.' },
+        { kind: 'Rijpheid bepaalt', context: `circa ${temperature} °C deeg`, min: bulk.min * 60, max: bulk.max * 60, ready: `Luchtig, belletjes en circa ${bulk.rise}% volumegroei als eerste richtpunt bij ${temperature} °C. Beoordeel samen; ijk dit na je eerste broden.`, advice: 'Al voldoende gerezen? Vorm nu. Nog compact? Wacht en controleer de deegtemperatuur. Slap of inzakkend? Vorm voorzichtig en verkort de narijs; kies eventueel een broodvorm of focaccia.' },
+        { kind: 'Korte rust', context: 'plus actief vormen', min: 20, max: 20, point: true, ready: 'Het deeg ontspant na het voorvormen; vorm daarna de gladde buitenkant op spanning.', advice: 'Veert het terug of scheurt het? Laat afgedekt enkele minuten langer rusten. Actief vormen komt boven op de rusttijd.' },
+        { kind: 'Koude buffer', context: 'circa 4 °C koelkast', min: 8 * 60, max: 16 * 60, ready: 'Gevormd en afgedekt, iets verder gerezen. De koude nacht remt; zij zet het proces niet stil.', advice: 'Ver gerezen? Bak eerder. Langer koelen hangt af van eerdere rijs en koelkasttemperatuur; 16 uur is geen houdbaarheidsgrens. Voorverwarmen telt mee als koude tijd.' },
+        { kind: 'Timer, dan gaarheid', context: '230 °C', min: 45, max: 50, ready: 'Eerst 20 minuten met deksel. Daarna zonder deksel tot de korst goed bruin is; met kernthermometer rond 97 °C.', advice: 'Controleer vanaf 25 minuten zonder deksel. Nog bleek? Bak langer. Te donker? Verlaag de oventemperatuur of scherm de bovenkant af.' },
+        { kind: 'Minimum', context: 'op een rooster', min: 120, max: null, minimum: true, ready: 'Minstens 2 uur afgekoeld, liefst tot de kruim niet meer warm is.', advice: 'Nog warm? Wacht met snijden om kleffe kruim te voorkomen. Laat langer onafgedekt op het rooster afkoelen, buiten de hete bol.' }
       ][index];
     }
 
@@ -599,7 +599,7 @@
       const band = guide.unknown ? '' : `<span class="window-band ${guide.point ? 'point' : guide.minimum ? 'minimum' : ''}" style="left:${guide.min / limit * 100}%;width:${guide.minimum ? 100 - guide.min / limit * 100 : Math.max(0, (guide.max - guide.min) / limit * 100)}%"></span>`;
       const marker = planned === null ? '' : `<span class="window-marker" style="left:${planned / limit * 100}%"></span>`;
       const planLabel = planned === null ? (index === 3 ? '20m rust + actieve tijd onbekend' : 'Duur onbekend') : `${formatDuration(planned / 60)} ingepland`;
-      return `<div class="window-heading"><span>${guide.kind}</span><span>${guide.context}</span></div><div class="window-track" role="img" aria-label="${label}; ${planLabel}">${band}${marker}</div><div class="window-scale" aria-hidden="true"><span>0</span><span>${label}</span><span>${minuteLabel(Math.ceil(limit))} →</span></div><div class="window-plan">${planLabel}</div><p class="readiness"><strong>Door als:</strong> ${guide.ready}</p><details class="timing-advice"><summary>Loopt het anders?</summary><p>${guide.advice}</p></details>`;
+      return `<div class="window-heading"><span>${guide.kind}</span><span>${guide.context}</span></div><div class="window-track" role="img" aria-label="${label}; ${planLabel}">${band}${marker}</div><div class="window-scale" aria-hidden="true"><span>0</span><span>${label}</span><span>${minuteLabel(Math.ceil(limit))} →</span></div><div class="window-plan">${planLabel}</div><p class="readiness"><strong>Door als:</strong> ${guide.ready}</p><p class="timing-advice">${guide.advice}</p>`;
     }
 
     function renderGantt(steps) {
@@ -850,10 +850,8 @@
         if (isHouse()) {
           const markup = timingWindow(step, index);
           if (refs.window._markup !== markup) {
-            const open = refs.window.querySelector('details')?.open;
             refs.window.innerHTML = markup;
             refs.window._markup = markup;
-            if (open) refs.window.querySelector('details').open = true;
           }
         }
 
@@ -900,7 +898,6 @@
       }
       document.getElementById('dough-temperature-group').hidden = !isHouse();
       document.getElementById('house-sources').hidden = !isHouse();
-      document.getElementById('starter-maintenance').hidden = isHouse();
       fridgeGroup.style.display = isFridge() && !isHouse() ? 'block' : 'none';
       roomGroup.style.display = isFridge() ? 'none' : 'block';
     }
@@ -958,9 +955,6 @@
     document.getElementById('recipe-michiel').addEventListener('click', () => selectRecipe('michiel'));
     document.getElementById('recipe-jorn').addEventListener('click', () => selectRecipe('jorn'));
     document.getElementById('recipe-house').addEventListener('click', () => selectRecipe('house'));
-    timeline.addEventListener('click', event => {
-      if (event.target.closest('a[href^="#word-"]')) document.getElementById('baking-words').open = true;
-    });
     function updateTimingControls() {
       document.getElementById('autolyse-display').textContent = `${autolyseMinutes.value} min`;
       document.getElementById('bulk-display').textContent = `${Number(bulkHours.value).toLocaleString('nl-NL')} uur`;

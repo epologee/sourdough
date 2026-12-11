@@ -84,7 +84,6 @@ test('Recipe selection preserves amounts and propagates timing', async () => {
       await page.setViewportSize({ width, height: 1000 });
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, `No horizontal overflow at ${width}px`);
     }
-    await page.locator('#technique-links summary').click();
     assert.equal(await page.getByRole('link', { name: 'Vormfilmpjes bij het zuurdesemrecept' }).isVisible(), true);
     await page.getByRole('button', { name: 'Michiel', exact: true }).click();
     assert.equal(await page.getByRole('link', { name: 'Vormfilmpjes bij het zuurdesemrecept' }).isVisible(), true);
@@ -107,8 +106,8 @@ test('Recipe selection preserves amounts and propagates timing', async () => {
     await page.locator('.gantt-screen .gantt-row').first().click();
     assert.match(await page.locator('.step:visible').innerText(), /Dan heb je een rijpe starter/);
     assert.equal(await page.locator('.timing-window').first().locator('.window-band').count(), 0, 'Unknown starter window is not invented');
-    await page.locator('.step:visible .timing-advice summary').click();
-    assert.match(await page.locator('.step:visible .timing-advice p').innerText(), /Voed opnieuw/);
+    assert.equal(await page.locator('.step:visible .timing-advice').isVisible(), true);
+    assert.match(await page.locator('.step:visible .timing-advice').innerText(), /Voed opnieuw/);
     for (const [temperature, duration, rise] of [['18', 15, 100], ['21', 10, 75], ['24', 6, 50], ['27', 4.25, 30]]) {
       await page.locator('#dough-temperature').selectOption(temperature);
       assert.equal((await steps())[2].duration, duration);
@@ -129,7 +128,6 @@ test('Recipe selection preserves amounts and propagates timing', async () => {
     await page.evaluate(() => render());
     await page.locator('.gantt-screen .gantt-row').nth(2).click();
     await page.locator('.step:visible a[href="#word-ripe"]').click();
-    assert.equal(await page.locator('#baking-words').getAttribute('open'), '');
     assert.equal(await page.locator('#word-ripe').isVisible(), true);
     const output = (await steps())[5].end;
     assert.match(await page.locator('#finish').innerText(), /Uit de oven ≥/);
