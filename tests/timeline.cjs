@@ -205,3 +205,33 @@ test('Recipe selection preserves amounts and propagates timing', async () => {
     console.log('Passed: recipe amounts, timing propagation, unknown durations, mode isolation, print, shared links, responsive layouts.');
   } finally { await browser.close(); }
 });
+
+test('Moving the start slider keeps earlier and later times on today', async () => {
+  const browser = await chromium.launch({ headless: true, ...(process.env.BROWSER_EXECUTABLE ? { executablePath: process.env.BROWSER_EXECUTABLE } : {}) });
+  try {
+    const page = await browser.newPage({ timezoneId: 'Europe/Amsterdam' });
+    await page.clock.setFixedTime(new Date('2026-12-11T15:00:30Z'));
+    await page.goto(process.env.APP_URL || pathToFileURL(path.resolve(__dirname, '../index.html')).href);
+    for (const recipe of ['jorn', 'house', 'michiel']) {
+      await page.locator(`#recipe-${recipe}`).click();
+      await page.getByRole('button', { name: 'Starttijd op nu zetten' }).click();
+      const starts = await page.evaluate(() => {
+        const result = [];
+        for (const quarter of [60, 68, 64, ...Array.from({ length: 96 }, (_, i) => i)]) {
+          startTimeInput.value = quarter;
+          startTimeInput.dispatchEvent(new Event('input', { bubbles: true }));
+          const first = calculateSteps()[0].start;
+          result.push({ quarter, date: first.getDate(), minute: first.getHours() * 60 + first.getMinutes(), label: formatDate(first) });
+        }
+        return result;
+      });
+      for (const start of starts) {
+        assert.equal(start.date, 11, `${recipe}: quarter ${start.quarter} stays on today`);
+        assert.equal(start.minute, start.quarter * 15);
+        assert.equal(start.label, 'vandaag');
+      }
+      await page.getByRole('button', { name: 'Starttijd op nu zetten' }).click();
+      assert.equal(await page.evaluate(() => getStartTime().getTime()), Date.parse('2026-12-11T15:00:30Z'));
+    }
+  } finally { await browser.close(); }
+});

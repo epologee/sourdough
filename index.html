@@ -443,7 +443,6 @@
       const { hours, minutes } = sliderToTime(parseInt(startTimeInput.value));
       const d = new Date();
       d.setHours(hours, minutes, 0, 0);
-      if (d < new Date()) d.setDate(d.getDate() + 1);
       return d;
     }
 
