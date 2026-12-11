@@ -26,4 +26,4 @@ Observed 11 December 2026: [Sous, Deborah Etsenake](https://deborahetsenake.com/
 - The 15-minute rest remains explicit in the shaping step and is excluded from active shaping minutes.
 - Starter maintenance and technique references stay separate from the bread schedule.
 
-Dates remain with steps to orient the baker after scrolling. Step numbers remain because a baker can refer back to a numbered operation. Both are deliberate repetitions for navigation. Recipe data and calculations are unchanged.
+Dates remain with steps to orient the baker after scrolling. The visible step marker is a 28 px outline icon for the actual operation: starter jar, mixing or resting bowl, hands and dough, rising bowl, shaping, refrigerator, thermometer, covered pot, oven or baked loaf. The set shares one stroke weight and the step title supplies its meaning. Icons are decorative for assistive technology; ordered list semantics retain the sequence without repeating the title. Dates repeat deliberately for orientation after scrolling. Recipe data and calculations are unchanged.

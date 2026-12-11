@@ -17,6 +17,8 @@ test('Recipe selection preserves amounts and propagates timing', async () => {
     const set = (id, value) => page.locator(`#${id}`).evaluate((el, value) => { el.value = value; el.dispatchEvent(new Event('input', { bubbles: true })); }, String(value));
     const finish = async () => (await steps()).at(-1).end;
     const michiel = await steps();
+    assert.equal(await page.locator('.step-icon svg').count(), 5);
+    assert.equal(await page.locator('.step-icon').first().getAttribute('aria-hidden'), 'true');
     assert.deepEqual(michiel.map(s => s.duration), [12, 12, 0.25, 12, 50 / 60]);
     assert.deepEqual(michiel[0].ingredients, ['40g starter', '80g water', '80g patentbloem']);
     assert.deepEqual(michiel[1].ingredients, ['100g starter', '375g water', '575g T65', '10g zout']);
@@ -24,6 +26,7 @@ test('Recipe selection preserves amounts and propagates timing', async () => {
     await set('room-hours', 4);
     await set('fridge-hours', 24);
     assert.equal((await steps())[3].duration, 4);
+    assert.equal(await page.locator('.step-icon').nth(3).getAttribute('data-icon'), 'rise');
     await page.getByRole('button', { name: 'Jorn', exact: true }).click();
     assert.equal(await page.locator('#recipe-jorn').getAttribute('aria-pressed'), 'true');
     assert.equal(await page.locator('#rise-method-group').isVisible(), false);
@@ -39,6 +42,8 @@ test('Recipe selection preserves amounts and propagates timing', async () => {
     assert.equal(jorn[8].endUncertain, true);
     assert.match(await page.locator('#finish').innerText(), /Op z’n vroegst/);
     assert.equal(await page.locator('.step').count(), 9);
+    assert.equal(await page.locator('.step-icon svg').count(), 9);
+    assert.equal(await page.locator('.step-icon svg').evaluateAll(nodes => nodes.every(node => node.querySelector('path,rect,circle,ellipse'))), true);
     assert.equal(await page.locator('.step').nth(6).locator('[data-ref=endTime]').isVisible(), false);
     assert.match(await page.locator('.step').nth(7).innerText(), /240 °C/);
     assert.match(await page.locator('.step').nth(8).innerText(), /185 °C/);
@@ -62,12 +67,14 @@ test('Recipe selection preserves amounts and propagates timing', async () => {
     assert.equal(await page.locator('#fridge-hours').inputValue(), '24');
     await page.locator('label[for=rise-fridge]').click();
     assert.equal((await steps())[3].duration, 24);
+    assert.equal(await page.locator('.step-icon').nth(3).getAttribute('data-icon'), 'fridge');
     assert.equal(await page.locator('.step').count(), 5);
     await page.getByRole('button', { name: 'Jorn', exact: true }).click();
     assert.equal((await steps())[5].duration, 16);
     await page.emulateMedia({ media: 'print' });
     assert.match(await page.locator('#print-meta').innerText(), /Jorn/);
     assert.equal(await page.locator('.sidebar').isVisible(), false);
+    assert.equal(await page.locator('.step-icon').first().isVisible(), true);
     await page.emulateMedia({ media: 'screen' });
     await set('autolyse-minutes', 40); await set('bulk-hours', 3); await set('fridge-hours', 12);
     await set('shaping-minutes', ''); await set('preheat-minutes', '');

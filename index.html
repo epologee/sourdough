@@ -86,8 +86,9 @@
     .timeline, .timeline.jorn { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
     .step { position: relative; padding: 20px; border: 1px solid var(--separator); display: flex; flex-direction: column; gap: 12px; min-width: 0; }
     .step.active { border-top: 3px solid var(--action-fill) !important; padding-top: 18px; }
-    .step-header { display: flex; align-items: baseline; gap: 12px; }
-    .step-number { font-family: var(--numbers); font-size: 13px; font-weight: 500; }
+    .step-header { display: flex; align-items: center; gap: 10px; }
+    .step-icon { display: inline-flex; flex: 0 0 28px; width: 28px; height: 28px; }
+    .step-icon svg { width: 100%; height: 100%; }
     .step-title { font-family: var(--headings); font-size: 19px; font-weight: 650; line-height: 1.25; }
     .now-marker { font-size: 12px; font-weight: 650; color: var(--action-fill); }
     .step-times { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 8px; row-gap: 4px; }
@@ -145,6 +146,7 @@
       .step { padding: 16px 0; border: 0; border-bottom: 1px solid #bbb; gap: 8px; break-inside: avoid; background: white !important; outline: 0 !important; }
       .step * { color: black !important; background: transparent !important; }
       .step-title { font-size: 13pt; }
+      .step-icon { flex-basis: 22px; width: 22px; height: 22px; }
       .step-start-time { font-size: 14pt; }
       .step-desc, .ingredient, .ingredient .amount { font-size: 10pt; }
       .tip, .step-duration { font-size: 9pt; }
@@ -249,7 +251,7 @@
     </div>
 
     <div class="main">
-      <div class="timeline" id="timeline"></div>
+      <div class="timeline" id="timeline" role="list" aria-label="Bakstappen"></div>
       <div id="finish" role="status" aria-live="polite" aria-atomic="true"></div>
       <details class="resources">
         <summary>Kneden en vouwen · Wat Schaft de Podcast</summary>
@@ -364,6 +366,7 @@
       return [
         {
           number: 1,
+          icon: 'starter',
           title: 'Starter voeden',
           start: starterStart, end: starterEnd, duration: starterHours,
           desc: 'Meng in een weckpot, laat rijzen op kamertemperatuur.',
@@ -372,6 +375,7 @@
         },
         {
           number: 2,
+          icon: 'mix',
           title: 'Deeg maken',
           start: doughStart, end: doughEnd, duration: doughRiseHours,
           desc: 'Meng alles, deksel erop. Rijzen tot dubbel zo groot.',
@@ -380,6 +384,7 @@
         },
         {
           number: 3,
+          icon: 'shape',
           title: 'Vormen',
           start: formStart, end: formEnd, duration: formDurationHours,
           desc: '<strong>5x</strong> stretch & fold. Ronddraaien, in rijsmandje.',
@@ -387,6 +392,7 @@
         },
         {
           number: 4,
+          icon: isFridge() ? 'fridge' : 'rise',
           title: isFridge() ? 'Rijs (koelkast)' : 'Rijs (kamertemp)',
           start: riseStart, end: riseEnd, duration: riseHours,
           desc: isFridge()
@@ -395,6 +401,7 @@
         },
         {
           number: 5,
+          icon: 'bake',
           title: 'Bakken',
           start: bakeStart, end: bakeEnd, duration: bakeDurationHours,
           desc: 'Oven <strong>210\u00B0C</strong>, geen hetelucht. Bakpapier op z\'n kop.',
@@ -410,15 +417,15 @@
       const shape = optionalMinutes(shapingMinutes);
       const preheat = optionalMinutes(preheatMinutes);
       const definitions = [
-        { title: 'Broodstarter voeden', minutes: 180, durationLabel: 'circa 3 uur', desc: 'Schep basisstarter in een aparte pot. Meng met bloem en lauwwarm water. Laat bij 25-30 °C rijzen tot visueel verdubbeld.', ingredients: ['60 g basisstarter', '60 g bloem', '60 g water'], tip: 'De basisstarter blijft apart in de koelkast.' },
-        { title: 'Autolyse', minutes: Number(autolyseMinutes.value), desc: 'Meng alleen bloem en water. Laat 35-45 minuten op kamertemperatuur staan onder een handdoek.', ingredients: ['450 g bloem', '275 ml water'] },
-        { title: 'Kneden', minutes: 10, durationLabel: 'circa 10 min', desc: 'Kneed alle broodstarter en het zout door het voordeeg.', ingredients: ['180 g broodstarter', '10 g zout'] },
-        { title: 'Bulkrijs', minutes: Number(bulkHours.value) * 60, desc: 'Laat rijzen tot verdubbeld. Bij een lagere temperatuur kan dit 3-5 uur duren.', tip: 'Onbedekt in de oven op 30 °C, met een bakje kokend water ernaast.' },
-        { title: 'Vormen en rusten', minutes: 15 + (shape ?? 0), unknown: shape === null, durationLabel: shape === null ? 'Vormtijd onbekend' : null, desc: 'Op een licht bebloemd werkblad 4-5 keer uitrekken, rollen en vouwen. Breng op spanning. Laat daarna 15 minuten op de plank rusten onder een handdoek.', tip: 'Na de rust nog twee keer uitrekken en op spanning brengen. Daarna omgekeerd in een rijsmand met doek: bovenkant naar onder, doek dicht.' },
-        { title: 'Koelkast · overnight', minutes: Number(fridgeHours.value) * 60, desc: 'Laat het deeg in het gesloten doek in de rijsmand 12-16 uur in de koelkast rusten.' },
-        { title: 'Voorverwarmen', minutes: preheat ?? 0, unknown: preheat === null, durationLabel: preheat === null ? 'Duur onbekend' : null, desc: 'Verwarm de oven én de afsluitbare Dutch oven of broodbol tot 240 °C. Laat het deeg in de koelkast tot oven en pan heet zijn.', tip: null },
-        { title: 'Bakken · afgedekt', minutes: 30, desc: 'Bak op <strong>240 °C</strong> in de Dutch oven of broodbol, met het deksel erop.' },
-        { title: 'Bakken · korst', minutes: 15, desc: 'Haal het deksel eraf en verlaag de oven naar <strong>185 °C</strong>.' }
+        { title: 'Broodstarter voeden', icon: 'starter', minutes: 180, durationLabel: 'circa 3 uur', desc: 'Schep basisstarter in een aparte pot. Meng met bloem en lauwwarm water. Laat bij 25-30 °C rijzen tot visueel verdubbeld.', ingredients: ['60 g basisstarter', '60 g bloem', '60 g water'], tip: 'De basisstarter blijft apart in de koelkast.' },
+        { title: 'Autolyse', icon: 'autolyse', minutes: Number(autolyseMinutes.value), desc: 'Meng alleen bloem en water. Laat 35-45 minuten op kamertemperatuur staan onder een handdoek.', ingredients: ['450 g bloem', '275 ml water'] },
+        { title: 'Kneden', icon: 'knead', minutes: 10, durationLabel: 'circa 10 min', desc: 'Kneed alle broodstarter en het zout door het voordeeg.', ingredients: ['180 g broodstarter', '10 g zout'] },
+        { title: 'Bulkrijs', icon: 'rise', minutes: Number(bulkHours.value) * 60, desc: 'Laat rijzen tot verdubbeld. Bij een lagere temperatuur kan dit 3-5 uur duren.', tip: 'Onbedekt in de oven op 30 °C, met een bakje kokend water ernaast.' },
+        { title: 'Vormen en rusten', icon: 'shape', minutes: 15 + (shape ?? 0), unknown: shape === null, durationLabel: shape === null ? 'Vormtijd onbekend' : null, desc: 'Op een licht bebloemd werkblad 4-5 keer uitrekken, rollen en vouwen. Breng op spanning. Laat daarna 15 minuten op de plank rusten onder een handdoek.', tip: 'Na de rust nog twee keer uitrekken en op spanning brengen. Daarna omgekeerd in een rijsmand met doek: bovenkant naar onder, doek dicht.' },
+        { title: 'Koelkast · overnight', icon: 'fridge', minutes: Number(fridgeHours.value) * 60, desc: 'Laat het deeg in het gesloten doek in de rijsmand 12-16 uur in de koelkast rusten.' },
+        { title: 'Voorverwarmen', icon: 'preheat', minutes: preheat ?? 0, unknown: preheat === null, durationLabel: preheat === null ? 'Duur onbekend' : null, desc: 'Verwarm de oven én de afsluitbare Dutch oven of broodbol tot 240 °C. Laat het deeg in de koelkast tot oven en pan heet zijn.', tip: null },
+        { title: 'Bakken · afgedekt', icon: 'covered', minutes: 30, desc: 'Bak op <strong>240 °C</strong> in de Dutch oven of broodbol, met het deksel erop.' },
+        { title: 'Bakken · korst', icon: 'crust', minutes: 15, desc: 'Haal het deksel eraf en verlaag de oven naar <strong>185 °C</strong>.' }
       ];
       return definitions.map((step, index) => {
         const start = cursor;
@@ -488,15 +495,34 @@
     let finishTextEl = null;
     let finishSubEl = null;
 
+    const STEP_ICONS = {
+      starter: '<path d="M8 3h8M7 6h10l1 3v10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V9l1-3ZM6 13c4-2 8 2 12 0"/><circle cx="10" cy="10" r=".6"/><circle cx="14" cy="16" r=".6"/><circle cx="10" cy="18" r=".6"/>',
+      mix: '<path d="M3 12h18c0 5-3 9-9 9s-9-4-9-9ZM12 12l7-9M17 3l3 2M8 7l2 2"/>',
+      autolyse: '<path d="M3 12h18c0 5-3 9-9 9s-9-4-9-9ZM6 8h4"/><circle cx="16" cy="6" r="4"/><path d="M16 4v2h2"/>',
+      knead: '<ellipse cx="12" cy="17" rx="7" ry="4"/><path d="M3 8v5l4 4 2-2-3-4V8M21 8v5l-4 4-2-2 3-4V8M9 10l1 3M15 10l-1 3"/>',
+      rise: '<path d="M3 13h18c0 5-3 8-9 8s-9-3-9-8ZM12 10V2M8 6l4-4 4 4"/>',
+      shape: '<ellipse cx="12" cy="13" rx="6" ry="4"/><path d="M3 10a9 9 0 0 1 15-6M18 1v3h-3M21 15a9 9 0 0 1-15 5M6 23v-3h3"/>',
+      fridge: '<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M5 10h14M8 5v2M8 14v3"/>',
+      preheat: '<path d="M10 14V5a3 3 0 0 1 6 0v9a5 5 0 1 1-6 0ZM13 8v9M19 4h3M19 8h2"/><circle cx="13" cy="18" r="1"/>',
+      covered: '<path d="M5 11h14v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4v-6ZM3 11h18M6 8a6 6 0 0 1 12 0ZM12 2v2M2 14h3M19 14h3"/>',
+      bake: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 8h18M7 12h10v6H7Z"/><circle cx="7" cy="5.5" r=".5"/><circle cx="12" cy="5.5" r=".5"/><circle cx="17" cy="5.5" r=".5"/>',
+      crust: '<path d="M3 16c0-6 3-10 9-10s9 4 9 10v3H3v-3ZM7 10l2 3M12 9l2 3M17 10l2 3"/>'
+    };
+
+    function stepIcon(name) {
+      return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false">${STEP_ICONS[name]}</svg>`;
+    }
+
     function createStepDOM(count) {
       timeline.innerHTML = '';
       stepElements = [];
       for (let index = 0; index < count; index++) {
         const el = document.createElement('div');
         el.className = 'step';
+        el.setAttribute('role', 'listitem');
         el.innerHTML = `
           <div class="step-header">
-            <div class="step-number" data-ref="number"></div>
+            <span class="step-icon" data-ref="icon" aria-hidden="true"></span>
             <div class="step-title" data-ref="title"></div>
           </div>
           <div class="now-marker" data-ref="nowMarker" style="display:none">&#9679; Nu bezig</div>
@@ -566,8 +592,11 @@
         el.style.borderColor = colors.border;
         el.style.color = colors.text;
 
-        refs.number.textContent = step.number;
-        refs.number.style.color = colors.subtle;
+        el.setAttribute('aria-posinset', step.number);
+        el.setAttribute('aria-setsize', steps.length);
+        refs.icon.innerHTML = stepIcon(step.icon);
+        refs.icon.dataset.icon = step.icon;
+        refs.icon.style.color = colors.crust;
 
         refs.title.textContent = step.title;
         refs.title.style.color = colors.crust;
