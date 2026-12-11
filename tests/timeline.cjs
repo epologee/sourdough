@@ -260,7 +260,7 @@ test('Rhylthyme link exports the fixed default recipe', async () => {
     });
     await page.getByRole('button', { name: 'Kopieer Rhylthyme-link voor Yoris', exact: true }).click();
     assert.equal(await page.evaluate(() => window.copiedRecipeUrl), new URL('rhylthyme.json', page.url()).href);
-    assert.equal(await page.locator('#export-status').innerText(), 'Link gekopieerd');
+    assert.equal(await page.locator('#export-status').innerText(), 'Yoris-link gekopieerd');
     await page.evaluate(() => { navigator.clipboard.writeText = async () => { throw new Error('Permission denied'); }; });
     await page.locator('#copy-rhylthyme').click();
     assert.match(await page.locator('#export-status').innerText(), /Kopiëren mislukt/);
@@ -268,6 +268,7 @@ test('Rhylthyme link exports the fixed default recipe', async () => {
     for (const recipe of ['jorn', 'michiel']) {
       await page.locator(`#recipe-${recipe}`).click();
       assert.equal(await page.locator('#rhylthyme-link').getAttribute('href'), `rhylthyme-${recipe}.json`);
+      assert.ok((await page.locator('#rhylthyme-link').innerText()).includes(recipe === 'jorn' ? 'Jorn' : 'Michiel'));
       const data = JSON.parse(require('node:fs').readFileSync(path.resolve(__dirname, `../rhylthyme-${recipe}.json`), 'utf8'));
       assert.equal(data.tracks[0].steps.length, recipe === 'jorn' ? 9 : 5);
       assert.equal(data.startTrigger.type, 'manual');

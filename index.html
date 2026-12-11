@@ -155,9 +155,9 @@
     .gantt-key i { display: inline-block; vertical-align: middle; width: 20px; height: 7px; margin-right: 5px; background: var(--action-fill); }
     .gantt-key .reference { background: #6f8c72; }
     .export-home { display: flex; justify-content: flex-end; margin-bottom: 12px; }
-    .recipe-export { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
+    .recipe-export { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; max-width: 100%; align-items: center; gap: 6px; margin-left: auto; }
     .recipe-export a { color: var(--action-fill); text-underline-offset: 3px; }
-    .copy-export { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 1px solid var(--control-edge); border-radius: 4px; background: transparent; color: var(--action-fill); }
+    .copy-export { flex: 0 0 44px; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 1px solid var(--control-edge); border-radius: 4px; background: transparent; color: var(--action-fill); }
     .copy-export svg { width: 16px; height: 16px; }
     .export-status:empty { display: none; }
     .gantt-key .planned { border: 1px solid var(--primary); background: linear-gradient(90deg, var(--input-fill) 50%, #2e241c 50%); }
@@ -331,7 +331,7 @@
         <div id="gantt"></div>
         <div class="gantt-key"><span><i class="reference" aria-hidden="true"></i>Groen: moment om te beoordelen, geen deadline</span></div>
       </section>
-      <div class="export-home"><span class="recipe-export"><a id="rhylthyme-link" href="rhylthyme.json">Rhylthyme · standaard 21 °C</a><button type="button" class="copy-export" id="copy-rhylthyme" aria-label="Kopieer Rhylthyme-link voor het standaardrecept bij 21 °C" title="Kopieer Rhylthyme-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/></svg></button><span class="export-status" id="export-status" role="status"></span></span></div>
+      <div class="export-home"><span class="recipe-export"><a id="rhylthyme-link" href="rhylthyme.json">Rhylthyme · Yoris · standaard 21 °C</a><button type="button" class="copy-export" id="copy-rhylthyme" aria-label="Kopieer Rhylthyme-link voor het standaardrecept bij 21 °C" title="Kopieer Rhylthyme-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/></svg></button><span class="export-status" id="export-status" role="status"></span></span></div>
       <div class="timeline" id="timeline" role="list" aria-label="Bakstappen"></div>
       <div id="finish" role="status" aria-live="polite" aria-atomic="true"></div>
       <nav class="reference-nav" aria-label="Naslag"><a href="#baking-words">Bakwoorden</a><a href="#starter-maintenance">Starter onderhouden</a><a href="#technique-links">Techniek en bronnen</a></nav>
@@ -923,7 +923,7 @@
       document.getElementById('house-sources').hidden = !isHouse();
       const exportLink = document.getElementById('rhylthyme-link');
       exportLink.href = isHouse() ? 'rhylthyme.json' : `rhylthyme-${recipe}.json`;
-      exportLink.textContent = isHouse() ? 'Rhylthyme · standaard 21 °C' : 'Rhylthyme · standaardrecept';
+      exportLink.textContent = `Rhylthyme · ${recipeName()} · standaard${isHouse() ? ' 21 °C' : ''}`;
       document.getElementById('copy-rhylthyme').setAttribute('aria-label', `Kopieer Rhylthyme-link voor ${recipeName()}`);
       document.getElementById('export-status').textContent = '';
       fridgeGroup.style.display = isFridge() && !isHouse() ? 'block' : 'none';
@@ -983,9 +983,10 @@
     }
     document.getElementById('copy-rhylthyme').addEventListener('click', async () => {
       const status = document.getElementById('export-status');
+      const copiedRecipeName = recipeName();
       try {
         await navigator.clipboard.writeText(document.getElementById('rhylthyme-link').href);
-        status.textContent = 'Link gekopieerd';
+        status.textContent = `${copiedRecipeName}-link gekopieerd`;
       } catch {
         status.textContent = 'Kopiëren mislukt; houd de link ingedrukt om hem te kopiëren.';
       }
