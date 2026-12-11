@@ -133,6 +133,25 @@
     }
 
 
+    [hidden] { display: none !important; }
+    .recipe-options { display: flex; gap: 0.6rem; }
+    .recipe-options button { flex: 1; min-height: 56px; border: 2px solid var(--flour); border-radius: 10px; background: var(--cream); color: var(--crust-dark); font: 600 1.15rem 'Source Serif 4', Georgia, serif; cursor: pointer; }
+    .recipe-options button[aria-pressed="true"] { background: var(--crust); border-color: var(--crust); color: var(--warm-white); }
+    button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    .rise-option input:focus-visible + label { outline: 3px solid var(--accent); outline-offset: 3px; }
+    .jorn-controls { display: flex; flex-direction: column; gap: 1.2rem; }
+    .jorn-controls input[type="number"] { width: 100%; padding: 0.5rem; border: 1px solid var(--crumb); border-radius: 6px; background: var(--warm-white); color: var(--text); font: inherit; }
+    input:invalid { border: 2px solid var(--accent) !important; }
+    .input-error { color: var(--accent); font-size: 0.8rem; }
+    .timing-note, .resources { font-size: 0.85rem; line-height: 1.5; color: var(--text-light); }
+    .resources { margin-top: 1.2rem; }
+    .resources a { color: var(--crust-dark); }
+    .resources summary { cursor: pointer; }
+    .resources p { margin-top: 0.5rem; }
+    .timeline.jorn { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    @media (max-width: 1200px) and (min-width: 901px) { .timeline.jorn { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 900px) { .timeline.jorn { grid-template-columns: 1fr; } }
+
     .rise-options {
       display: flex;
       gap: 0.5rem;
@@ -654,6 +673,10 @@
         <p class="subtitle">Start nu en zie wanneer elke stap klaar is</p>
       </header>
 
+      <div class="recipe-options" role="group" aria-label="Recept">
+        <button type="button" id="recipe-michiel" aria-pressed="true">Michiel</button>
+        <button type="button" id="recipe-jorn" aria-pressed="false">Jorn</button>
+      </div>
       <div class="control-group">
         <label>Start</label>
         <button class="now-btn" id="now-btn">
@@ -669,7 +692,7 @@
         <input type="range" id="start-time" min="0" max="95" value="0" step="1">
       </div>
 
-      <div class="control-group">
+      <div class="control-group" id="rise-method-group">
         <label>Tweede rijs</label>
         <div class="rise-options">
           <div class="rise-option">
@@ -706,11 +729,42 @@
         </label>
         <input type="range" id="room-hours" min="2" max="4" value="3" step="0.5">
       </div>
+      <div class="jorn-controls" id="jorn-controls" hidden>
+        <div class="control-group slider-group">
+          <label for="autolyse-minutes">Autolyse <span class="slider-value" id="autolyse-display">40 min</span></label>
+          <input type="range" id="autolyse-minutes" min="35" max="45" value="40" step="5">
+        </div>
+        <div class="control-group slider-group">
+          <label for="bulk-hours">Bulkrijs <span class="slider-value" id="bulk-display">3 uur</span></label>
+          <input type="range" id="bulk-hours" min="3" max="5" value="3" step="0.5">
+        </div>
+        <p class="timing-note">Rijzen tot verdubbeld: circa 3 uur bij 30 °C, 3-5 uur als het koeler is.</p>
+        <div id="jorn-fridge-slot"></div>
+        <div class="control-group">
+          <label for="shaping-minutes">Vormen · actieve minuten</label>
+          <input type="number" id="shaping-minutes" min="0" step="any" placeholder="Onbekend" aria-describedby="shaping-error">
+          <span class="input-error" id="shaping-error" hidden>Vul nul of een positief aantal minuten in.</span>
+        </div>
+        <div class="control-group">
+          <label for="preheat-minutes">Voorverwarmen · minuten</label>
+          <input type="number" id="preheat-minutes" min="0" step="any" placeholder="Onbekend" aria-describedby="preheat-error">
+          <span class="input-error" id="preheat-error" hidden>Vul nul of een positief aantal minuten in.</span>
+        </div>
+        <p class="timing-note">Vul je eigen vorm- en voorverwarmtijd in voor een complete planning. De 15 minuten rust staan al in de tijdlijn.</p>
+        <details class="resources">
+          <summary>🫙 Basisstarter onderhouden</summary>
+          <p>Los van de broodtijdlijn: voed eens per week of na veel gebruik, bijvoorbeeld 100 g basisstarter + 100 g bloem + 100 g water (1:1:1). Laat circa 1 uur buiten de koelkast staan en zet vóór verdubbeling terug.</p>
+        </details>
+      </div>
     </div>
 
     <div class="main">
       <div class="timeline" id="timeline"></div>
       <div id="finish"></div>
+      <details class="resources">
+        <summary>🎬 Kneden en vouwen · Wat Schaft de Podcast</summary>
+        <p><a href="https://watschaftdepodcast.com/podcast/sauzen/" target="_blank" rel="noopener">De Desem Depressie (podcast 79)</a> · <a href="https://watschaftdepodcast.com/recept/zuurdesem-brood/#h-zuurdesem-brood-shapen" target="_blank" rel="noopener">Vormfilmpjes bij het zuurdesemrecept</a> · <a href="https://watschaftdepodcast.com/podcast/zuurdesem-2-0/" target="_blank" rel="noopener">Zuurdesem 2.0: kneden, rijzen en vormen</a></p>
+      </details>
     </div>
   </div>
 
@@ -732,6 +786,20 @@
 
     const startTimeDisplay = document.getElementById('start-time-display');
     let useNow = true;
+    let recipe = 'michiel';
+    const jornControls = document.getElementById('jorn-controls');
+    const autolyseMinutes = document.getElementById('autolyse-minutes');
+    const bulkHours = document.getElementById('bulk-hours');
+    const shapingMinutes = document.getElementById('shaping-minutes');
+    const preheatMinutes = document.getElementById('preheat-minutes');
+    const fridgeValues = { michiel: 12, jorn: 12 };
+    function isJorn() { return recipe === 'jorn'; }
+    function optionalMinutes(input) {
+      return input.value !== '' && input.validity.valid && Number.isFinite(Number(input.value)) ? Number(input.value) : null;
+    }
+    function missingTiming() {
+      return isJorn() && (optionalMinutes(shapingMinutes) === null || optionalMinutes(preheatMinutes) === null);
+    }
 
     const DAYS_NL = ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'];
 
@@ -762,7 +830,7 @@
       return `${h}u${m}m`;
     }
 
-    function isFridge() { return riseFridge.checked; }
+    function isFridge() { return isJorn() || riseFridge.checked; }
 
     function getRiseHours() {
       return isFridge() ? parseFloat(fridgeHours.value) : parseFloat(roomHours.value);
@@ -785,6 +853,7 @@
     }
 
     function calculateSteps() {
+      if (isJorn()) return calculateJornSteps();
       const startTime = getStartTime();
       const starterHours = 12;
       const doughRiseHours = 12;
@@ -846,6 +915,31 @@
       ];
     }
 
+    function calculateJornSteps() {
+      let cursor = getStartTime();
+      let uncertain = false;
+      const shape = optionalMinutes(shapingMinutes);
+      const preheat = optionalMinutes(preheatMinutes);
+      const definitions = [
+        { title: 'Broodstarter voeden', minutes: 180, desc: 'Haal 60 g basisstarter uit de koelkast en meng in een aparte pot met bloem en lauwwarm water. Laat bij 25-30 °C rijzen tot visueel verdubbeld.', ingredients: ['60 g basisstarter', '60 g bloem', '60 g water'], tip: 'Circa 3 uur; de verdubbeling bepaalt wanneer je verdergaat. De basisstarter blijft apart.' },
+        { title: 'Autolyse', minutes: Number(autolyseMinutes.value), desc: 'Meng alleen bloem en water. Laat 35-45 minuten op kamertemperatuur staan onder een handdoek.', ingredients: ['450 g bloem', '275 ml water'] },
+        { title: 'Kneden', minutes: 10, desc: 'Voeg alle gemaakte broodstarter en het zout toe aan de autolyse. Kneed circa 10 minuten.', ingredients: ['180 g broodstarter', '10 g zout'] },
+        { title: 'Bulkrijs', minutes: Number(bulkHours.value) * 60, desc: 'Laat rijzen tot verdubbeld. Circa 3 uur bij 30 °C; bij koeler weer 3-5 uur.', tip: 'Jorn zet het deeg onbedekt in de oven op 30 °C, met een bakje kokend water ernaast.' },
+        { title: 'Vormen en rusten', minutes: 15 + (shape ?? 0), unknown: shape === null, durationLabel: shape === null ? '15 min rust + vormtijd onbekend' : null, desc: 'Op een licht bebloemd werkblad 4-5 keer uitrekken, rollen en vouwen. Breng op spanning. Laat daarna 15 minuten op de plank rusten onder een handdoek.', tip: 'Na de rust nog twee keer uitrekken en op spanning brengen. Daarna omgekeerd in een rijsmand met doek: bovenkant naar onder, doek dicht. De ingevulde vormtijd telt alle actieve handelingen samen.' },
+        { title: 'Koelkast · overnight', minutes: Number(fridgeHours.value) * 60, desc: 'Laat het deeg in het gesloten doek in de rijsmand 12-16 uur in de koelkast rusten.' },
+        { title: 'Voorverwarmen', minutes: preheat ?? 0, unknown: preheat === null, durationLabel: preheat === null ? 'Duur onbekend' : null, desc: 'Verwarm de oven én de afsluitbare Dutch oven of broodbol tot 240 °C. Laat het deeg in de koelkast tot oven en pan heet zijn.', tip: 'De voorverwarmduur is niet opgegeven; vul je eigen tijd in.' },
+        { title: 'Bakken · afgedekt', minutes: 30, desc: 'Bak 30 minuten op <strong>240 °C</strong> met deksel in de Dutch oven of afgesloten broodbol.' },
+        { title: 'Bakken · korst', minutes: 15, desc: 'Haal het deksel eraf. Bak nog 15 minuten op <strong>185 °C</strong> voor de korst.' }
+      ];
+      return definitions.map((step, index) => {
+        const start = cursor;
+        const startUncertain = uncertain;
+        uncertain ||= Boolean(step.unknown);
+        cursor = new Date(start.getTime() + step.minutes * 60000);
+        return { ...step, number: index + 1, start, end: cursor, duration: step.minutes / 60, startUncertain, endUncertain: uncertain };
+      });
+    }
+
     function dayBrightness(date) {
       const hour = date.getHours() + date.getMinutes() / 60;
       if (hour >= 7 && hour < 21) return 1;
@@ -903,10 +997,10 @@
     let finishTextEl = null;
     let finishSubEl = null;
 
-    function createStepDOM() {
+    function createStepDOM(count) {
       timeline.innerHTML = '';
       stepElements = [];
-      for (let index = 0; index < 5; index++) {
+      for (let index = 0; index < count; index++) {
         const el = document.createElement('div');
         el.className = 'step';
         el.style.animationDelay = `${0.03 + index * 0.05}s`;
@@ -966,12 +1060,14 @@
 
       const steps = calculateSteps();
       const finishTime = steps[steps.length - 1].end;
+      if (stepElements.length !== steps.length) createStepDOM(steps.length);
+      timeline.classList.toggle('jorn', isJorn());
 
       for (let index = 0; index < steps.length; index++) {
         const step = steps[index];
         const { el, refs } = stepElements[index];
-        const active = isNowBetween(step.start, step.end);
-        const past = isInPast(step.end);
+        const active = !step.endUncertain && isNowBetween(step.start, step.end);
+        const past = !step.endUncertain && isInPast(step.end);
         const colors = stepColors(step.start, step.end);
         const isDark = colors.brightness < 0.45;
         const startDate = formatDate(step.start);
@@ -999,23 +1095,25 @@
 
         refs.nowMarker.style.display = active ? '' : 'none';
 
-        refs.startTime.textContent = formatTime(step.start);
+        refs.startTime.textContent = `${step.startUncertain ? '≥ ' : ''}${formatTime(step.start)}`;
         refs.startTime.style.color = isDark ? colors.crust : '';
         refs.startDate.textContent = startDate;
         refs.startDate.style.color = colors.subtle;
 
         refs.arrow.style.color = colors.subtle;
-        refs.endTime.textContent = formatTime(step.end);
+        refs.endTime.textContent = `${step.endUncertain ? '≥ ' : ''}${formatTime(step.end)}`;
         refs.endTime.style.color = colors.subtle;
         refs.endDate.textContent = showEndDate ? endDate : '';
         refs.endDate.style.color = colors.subtle;
 
-        refs.duration.textContent = formatDuration(step.duration);
+        refs.endTime.parentElement.hidden = Boolean(step.unknown && step.minutes === 0);
+        refs.duration.textContent = step.durationLabel || formatDuration(step.duration);
         refs.duration.style.color = colors.duration;
         refs.duration.style.background = `rgba(${isDark ? '200,170,130' : '200,149,108'},0.12)`;
 
         refs.desc.innerHTML = step.desc;
         refs.desc.style.color = colors.subtle;
+        refs.desc.querySelectorAll('strong').forEach(node => { node.style.color = colors.text; });
 
         if (step.ingredients) {
           refs.ingredients.style.display = '';
@@ -1037,14 +1135,18 @@
         }
       }
 
-      finishTextEl.textContent = `Vers brood om ${formatTime(finishTime)}`;
-      finishSubEl.innerHTML = `${formatDate(finishTime)} &#8212; even laten afkoelen!`;
+      finishTextEl.textContent = `${missingTiming() ? 'Op z’n vroegst' : 'Vers brood om'} ${formatTime(finishTime)}`;
+      finishSubEl.textContent = `${formatDate(finishTime)}: ${missingTiming() ? 'exclusief onbekende vorm- en/of voorverwarmtijd; ≥ is op z’n vroegst.' : 'even laten afkoelen!'}`;
 
       const startTime = getStartTime();
-      printMeta.textContent = `Start: ${formatTime(startTime)} ${formatDate(startTime)} · ${isFridge() ? 'Koelkastrijs' : 'Kamertemperatuur'} ${getRiseHours()}u`;
+      printMeta.textContent = `${isJorn() ? 'Jorn' : 'Michiel'} · Start: ${formatTime(startTime)} ${formatDate(startTime)} · ${isFridge() ? 'Koelkastrijs' : 'Kamertemperatuur'} ${getRiseHours()}u`;
     }
 
     function updateSliderVisibility() {
+      if (isJorn()) document.getElementById('jorn-fridge-slot').appendChild(fridgeGroup);
+      else roomGroup.before(fridgeGroup);
+      document.getElementById('rise-method-group').hidden = isJorn();
+      jornControls.hidden = !isJorn();
       fridgeGroup.style.display = isFridge() ? 'block' : 'none';
       roomGroup.style.display = isFridge() ? 'none' : 'block';
     }
@@ -1074,7 +1176,30 @@
     riseFridge.addEventListener('change', () => { updateSliderVisibility(); render(); });
     riseRoom.addEventListener('change', () => { updateSliderVisibility(); render(); });
 
-    createStepDOM();
+    function selectRecipe(next) {
+      fridgeValues[recipe] = Number(fridgeHours.value);
+      recipe = next;
+      fridgeHours.min = isJorn() ? 12 : 8;
+      fridgeHours.max = isJorn() ? 16 : 24;
+      fridgeHours.value = fridgeValues[recipe];
+      fridgeDisplay.textContent = `${fridgeHours.value} uur`;
+      for (const name of ['michiel', 'jorn']) document.getElementById(`recipe-${name}`).setAttribute('aria-pressed', String(recipe === name));
+      updateSliderVisibility();
+      render();
+    }
+    document.getElementById('recipe-michiel').addEventListener('click', () => selectRecipe('michiel'));
+    document.getElementById('recipe-jorn').addEventListener('click', () => selectRecipe('jorn'));
+    for (const input of [autolyseMinutes, bulkHours, shapingMinutes, preheatMinutes]) input.addEventListener('input', () => {
+      document.getElementById('autolyse-display').textContent = `${autolyseMinutes.value} min`;
+      document.getElementById('bulk-display').textContent = `${Number(bulkHours.value).toLocaleString('nl-NL')} uur`;
+      for (const [input, id] of [[shapingMinutes, 'shaping-error'], [preheatMinutes, 'preheat-error']]) {
+        const invalid = !input.validity.valid;
+        input.setAttribute('aria-invalid', String(invalid));
+        document.getElementById(id).hidden = !invalid;
+      }
+      render();
+    });
+    createStepDOM(calculateSteps().length);
     setInterval(render, 60000);
     render();
   </script>
