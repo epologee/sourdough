@@ -94,10 +94,10 @@ test('Recipe selection preserves amounts and propagates timing', async () => {
       await page.getByRole('button', { name: 'Jorn', exact: true }).click();
       const pairs = await page.evaluate(() => {
         const pairs = [];
-        for (let quarter = 0; quarter < 96; quarter++) {
-          const date = new Date(2026, 11, 11, Math.floor(quarter / 4), (quarter % 4) * 15);
+        for (let minute = 0; minute < 1440; minute++) {
+          const date = new Date(2026, 11, 11, Math.floor(minute / 60), minute % 60);
           const colors = stepColors(date);
-          for (const role of ['text', 'subtle', 'crust', 'duration']) pairs.push({ label: `${quarter}: ${role}`, foreground: colors[role], background: colors.bg });
+          for (const role of ['text', 'subtle', 'crust', 'duration']) pairs.push({ label: `${minute}: ${role}`, foreground: colors[role], background: colors.bg });
         }
         for (const selector of ['.step-title', '.step-desc', '.step-duration', '.step-start-time', '.ingredient']) {
           for (const node of document.querySelectorAll(selector)) pairs.push({ label: selector, foreground: getComputedStyle(node).color, background: getComputedStyle(node.closest('.step')).backgroundColor });

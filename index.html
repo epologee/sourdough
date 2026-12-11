@@ -17,19 +17,20 @@
   <style>
     :root {
       color-scheme: light;
-      --base-fill: #fff;
-      --panel-fill: #fff;
-      --input-fill: #fff;
-      --primary: #242922;
-      --secondary: #53604e;
-      --separator: #d3d9ce;
-      --control-edge: #7d8976;
-      --step-edge: #7d8976;
-      --action-fill: #3b4937;
-      --on-action: #fff;
-      --selection-fill: #e4e9df;
+      --base-fill: #f7f3ec;
+      --panel-fill: #f3eadc;
+      --input-fill: #fffaf3;
+      --primary: #3b2b1f;
+      --secondary: #6e563f;
+      --separator: #d9c9b3;
+      --control-edge: #9a7a5a;
+      --step-edge: #9a7a5a;
+      --action-fill: #795139;
+      --on-action: #fffaf3;
+      --selection-fill: #ead4b5;
       --error: #aa3122;
-      --focus: #546f43;
+      --focus: #88582f;
+      --headings: Charter, 'Bitstream Charter', Georgia, serif;
       --numbers: ui-monospace, 'SFMono-Regular', Consolas, monospace;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -41,8 +42,12 @@
     button { cursor: pointer; }
     .layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); height: 100dvh; }
     .sidebar { display: flex; flex-direction: column; gap: 24px; padding: 32px 24px; overflow-y: auto; background: var(--panel-fill); border-right: 1px solid var(--separator); }
-    h1 { font-size: 28px; letter-spacing: -0.035em; line-height: 1.05; font-weight: 700; }
-    h1 em { display: block; font-style: normal; font-weight: 400; }
+    .sidebar header { display: flex; align-items: center; gap: 12px; min-height: 64px; }
+    .sidebar header h1 { flex: 1; min-width: 0; }
+    .brand-image { flex: 0 0 80px; height: 64px; overflow: hidden; }
+    .brand-image img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 55% 70%; transform: scale(1.8); transform-origin: 55% 70%; }
+    h1 { font-family: var(--headings); font-size: 28px; letter-spacing: -0.035em; line-height: 1.05; font-weight: 700; }
+    h1 em { display: block; font-style: italic; font-weight: 400; }
     .recipe-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .recipe-options button { min-height: 56px; padding: 12px 8px; border: 1px solid var(--control-edge); border-radius: 6px; background: var(--panel-fill); color: var(--primary); font-weight: 650; font-size: 18px; }
     .recipe-options button[aria-pressed=true] { border-color: var(--action-fill); background: var(--action-fill); color: var(--on-action); }
@@ -83,7 +88,7 @@
     .step.active { border-top: 3px solid var(--action-fill) !important; padding-top: 18px; }
     .step-header { display: flex; align-items: baseline; gap: 12px; }
     .step-number { font-family: var(--numbers); font-size: 13px; font-weight: 500; }
-    .step-title { font-size: 17px; font-weight: 650; line-height: 1.25; }
+    .step-title { font-family: var(--headings); font-size: 19px; font-weight: 650; line-height: 1.25; }
     .now-marker { font-size: 12px; font-weight: 650; color: var(--action-fill); }
     .step-times { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 8px; row-gap: 4px; }
     .step-start-time { font: 600 26px/1.1 var(--numbers); letter-spacing: -0.055em; }
@@ -99,7 +104,7 @@
     .ingredient .amount { font-family: var(--numbers); font-size: 17px; font-weight: 650; }
     .tip { font-size: 14px; line-height: 1.45; padding-top: 4px; }
     .finish-row { display: flex; gap: 16px; align-items: center; padding: 24px 0; margin-top: 16px; border-top: 2px solid var(--action-fill); }
-    .finish-text { font-size: 24px; font-weight: 650; letter-spacing: -0.025em; }
+    .finish-text { font-family: var(--headings); font-size: 26px; font-weight: 650; letter-spacing: -0.025em; }
     .finish-sub { font-size: 14px; color: var(--secondary); margin-top: 4px; }
     .resources { font-size: 14px; color: var(--secondary); }
     .resources summary { cursor: pointer; min-height: 40px; padding: 8px 0; }
@@ -123,7 +128,7 @@
       .finish-text { font-size: 22px; }
     }
     @media (prefers-color-scheme: dark) {
-      :root { color-scheme: dark; --base-fill: #111813; --panel-fill: #1d241e; --input-fill: #18201a; --primary: #f5f8f1; --secondary: #cdd7c5; --separator: #455240; --control-edge: #87937f; --step-edge: #87937f; --action-fill: #d0ddc8; --on-action: #1d241e; --selection-fill: #33432d; --focus: #bdcdb4; --error: #ffb6a8; }
+      :root { color-scheme: dark; --base-fill: #1f1812; --panel-fill: #2a2119; --input-fill: #35291f; --primary: #fff7e9; --secondary: #dfcbb1; --separator: #69513c; --control-edge: #ad8b67; --step-edge: #ad8b67; --action-fill: #e2bf8e; --on-action: #2c2015; --selection-fill: #4c3824; --focus: #dba96f; --error: #ffb6a8; }
     }
     @media print {
       :root { --primary: #111; --secondary: #333; --action-fill: #111; }
@@ -158,6 +163,7 @@
     <div class="sidebar">
       <header>
         <h1>Zuurdesem <em>Tijdlijn</em></h1>
+        <span class="brand-image" aria-hidden="true"><img src="og-image.png" alt="" width="80" height="64" decoding="async" fetchpriority="low"></span>
       </header>
 
       <div class="recipe-options" role="group" aria-label="Recept">
@@ -446,14 +452,18 @@
 
     function stepColors(start, _end) {
       const brightness = dayBrightness(start);
-      const nightBg = [29, 36, 30];
-      const dayBg = [255, 255, 255];
+      const nightBg = [46, 36, 28];
+      const dayBg = [255, 250, 243];
       const background = nightBg.map((value, i) => Math.round(value + (dayBg[i] - value) * brightness));
-      const lightText = [245, 248, 241];
-      const darkText = [36, 41, 34];
+      const lightText = [255, 248, 235];
+      const darkText = [59, 43, 31];
       const light = contrastRatio(lightText, background) > contrastRatio(darkText, background);
-      const text = light ? lightText : darkText;
-      const secondary = light ? [205, 215, 197] : [71, 81, 65];
+      let text = light ? lightText : darkText;
+      if (contrastRatio(text, background) < 4.5) {
+        const white = [255, 255, 255], black = [0, 0, 0];
+        text = contrastRatio(white, background) > contrastRatio(black, background) ? white : black;
+      }
+      const secondary = light ? [222, 205, 181] : [103, 84, 62];
       const subtle = contrastRatio(secondary, background) >= 4.5 ? secondary : text;
       const rgb = values => `rgb(${values.join(', ')})`;
       return {
